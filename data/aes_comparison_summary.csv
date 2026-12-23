@@ -1,0 +1,8 @@
+﻿metric,value
+plaintext_bytes,176
+plaintext_sha256,d8eb0000a67338277c4c1f21e1c5e5d0aa96243bf7ca7052dc30fac801a995f4
+fresh_runs_ivs_differ,True
+fresh_runs_ciphertexts_differ,True
+fresh_runs_different_byte_positions,191
+fresh_run_ciphertext_total_bytes,192
+fresh_run_same_byte_positions,1

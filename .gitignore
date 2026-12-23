@@ -1,0 +1,31 @@
+# LaTeX build byproducts; keep the reviewed PDF and final logs archived outside Git.
+*.aux
+*.log
+*.blg
+*.bbl
+*.toc
+*.out
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.xdv
+*.synctex.gz
+*.synctex(busy)
+*.pdf.gz
+build/
+latexmk/
+_minted*/
+
+# Editor and operating-system metadata.
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Never commit local credentials or environment files.
+.env
+.env.*
+*.pem
+*.key
