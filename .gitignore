@@ -1,4 +1,4 @@
-# LaTeX build byproducts; keep the reviewed PDF and final logs archived outside Git.
+# LaTeX 中间文件；保留已编译的 shi1.pdf。
 *.aux
 *.log
 *.blg
@@ -11,21 +11,21 @@
 *.fdb_latexmk
 *.xdv
 *.synctex.gz
-*.synctex(busy)
-*.pdf.gz
 build/
 latexmk/
-_minted*/
 
-# Editor and operating-system metadata.
+# 原始数据体量较大，不重复提交；仅提交经核验的实测派生表。
+*.zip
+raw/
+audited_urls.csv
+
+# 本机环境、编辑器和系统文件。
 .vscode/
 .idea/
+__pycache__/
+*.pyc
+.env
+.env.*
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# Never commit local credentials or environment files.
-.env
-.env.*
-*.pem
-*.key

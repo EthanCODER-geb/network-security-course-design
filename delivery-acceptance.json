@@ -1,0 +1,247 @@
+{
+  "验收时间": "2026-12-23T18:37:46+08:00",
+  "题目": "基于URL分组划分的钓鱼网址识别对照实验与原型",
+  "版本": "2026-12-23 实测终稿（本地交付）",
+  "最终PDF": {
+    "path": "自动化/交付/课程设计/报告/课程设计报告-张鑫华-20240104111.pdf",
+    "sha256": "b8ec3a560dae225bc942247a92bebdff1ceb43293c5f8e9fd657130f440a11bc",
+    "bytes": 1094090,
+    "pages": 19,
+    "metadata": {
+      "format": "PDF 1.5",
+      "title": "基于URL分组划分的钓鱼网址识别对照实验与原型",
+      "author": "张鑫华",
+      "subject": "网络安全课程设计报告（实测终稿）",
+      "keywords": "",
+      "creator": "LaTeX with hyperref",
+      "producer": "xdvipdfmx (0.1)",
+      "creationDate": "D:20261223103135-00'00'",
+      "modDate": "",
+      "trapped": "",
+      "encryption": null
+    },
+    "encrypted": false,
+    "needs_pass": 0,
+    "chars_extracted": 22058,
+    "image_count": 6
+  },
+  "render_review": {
+    "contact_sheets": 4,
+    "page_images_reviewed": "1–19（最终19页版）",
+    "source": "自动化/交付/课程设计/报告/latex/build/review/contact-1.png … contact-4.png"
+  },
+  "fonts": [
+    {
+      "font": "IHAIZV+FandolSong-Bold-Identity-H",
+      "type": "Type0",
+      "ext": "cid",
+      "embedded_bytes": 124613
+    },
+    {
+      "font": "BZIVMZ+LMRoman12-Bold-Identity-H",
+      "type": "Type0",
+      "ext": "cid",
+      "embedded_bytes": 3325
+    },
+    {
+      "font": "IXFAWU+FandolSong-Regular-Identity-H",
+      "type": "Type0",
+      "ext": "cid",
+      "embedded_bytes": 309104
+    },
+    {
+      "font": "TQTHRL+LMRoman17-Regular-Identity-H",
+      "type": "Type0",
+      "ext": "cid",
+      "embedded_bytes": 1328
+    },
+    {
+      "font": "YEUUOC+LMRoman12-Regular-Identity-H",
+      "type": "Type0",
+      "ext": "cid",
+      "embedded_bytes": 9644
+    },
+    {
+      "font": "AKHCZK+LMRoman10-Regular-Identity-H",
+      "type": "Type0",
+      "ext": "cid",
+      "embedded_bytes": 6357
+    },
+    {
+      "font": "DZGKAF+CMSY10",
+      "type": "Type1",
+      "ext": "cff",
+      "embedded_bytes": 1575
+    },
+    {
+      "font": "VDVGTR+LMMono12-Regular-Identity-H",
+      "type": "Type0",
+      "ext": "cid",
+      "embedded_bytes": 6414
+    },
+    {
+      "font": "GJMHKB+CMMI12",
+      "type": "Type1",
+      "ext": "cff",
+      "embedded_bytes": 3021
+    },
+    {
+      "font": "NITCSQ+CMR12",
+      "type": "Type1",
+      "ext": "cff",
+      "embedded_bytes": 1716
+    },
+    {
+      "font": "CAFSZL+LMRoman8-Regular-Identity-H",
+      "type": "Type0",
+      "ext": "cid",
+      "embedded_bytes": 1317
+    },
+    {
+      "font": "UBBQTN+CMEX10",
+      "type": "Type1",
+      "ext": "cff",
+      "embedded_bytes": 318
+    },
+    {
+      "font": "DDIEWW+LMRomanDemi10-Regular-Identity-H",
+      "type": "Type0",
+      "ext": "cid",
+      "embedded_bytes": 759
+    },
+    {
+      "font": "LPOGEQ+CMSY8",
+      "type": "Type1",
+      "ext": "cff",
+      "embedded_bytes": 396
+    },
+    {
+      "font": "GQYLQL+CMMI8",
+      "type": "Type1",
+      "ext": "cff",
+      "embedded_bytes": 473
+    },
+    {
+      "font": "WXMALW+CMR8",
+      "type": "Type1",
+      "ext": "cff",
+      "embedded_bytes": 585
+    },
+    {
+      "font": "FKPJSN+LMMono10-Regular-Identity-H",
+      "type": "Type0",
+      "ext": "cid",
+      "embedded_bytes": 6561
+    },
+    {
+      "font": "XKCNTN+CMMI10",
+      "type": "Type1",
+      "ext": "cff",
+      "embedded_bytes": 738
+    },
+    {
+      "font": "AIBCOH+CMR10",
+      "type": "Type1",
+      "ext": "cff",
+      "embedded_bytes": 1828
+    },
+    {
+      "font": "PVTTLK+LMRoman7-Regular-Identity-H",
+      "type": "Type0",
+      "ext": "cid",
+      "embedded_bytes": 1760
+    },
+    {
+      "font": "JAGKKY+LMMonoLt10-Bold-Identity-H",
+      "type": "Type0",
+      "ext": "cid",
+      "embedded_bytes": 989
+    },
+    {
+      "font": "NOMARO+LMMono10-Italic-Identity-H",
+      "type": "Type0",
+      "ext": "cid",
+      "embedded_bytes": 2406
+    },
+    {
+      "font": "KPXLOM+LMRoman9-Regular-Identity-H",
+      "type": "Type0",
+      "ext": "cid",
+      "embedded_bytes": 4333
+    },
+    {
+      "font": "UTACNV+FandolKai-Regular-Identity-H",
+      "type": "Type0",
+      "ext": "cid",
+      "embedded_bytes": 16488
+    },
+    {
+      "font": "FZDNHS+FandolFang-Regular-Identity-H",
+      "type": "Type0",
+      "ext": "cid",
+      "embedded_bytes": 9707
+    }
+  ],
+  "compile_log": {
+    "bytes": 27691,
+    "warning_error_overfull_underfull_missing_lines": []
+  },
+  "content_checks": {
+    "cover_identity": true,
+    "abstract_keywords": true,
+    "references_present": true,
+    "appendix_repro_present": true,
+    "six_embedded_images": true,
+    "figure_numbers_1_to_6_present": true,
+    "all_fonts_embedded": true
+  },
+  "data_audit": {
+    "raw_rows": 235795,
+    "raw_sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+    "literal_unique_urls": 235370,
+    "duplicate_extra_rows": 425,
+    "conflicting_label_url_groups": 0,
+    "final_counts": {
+      "0": 100520,
+      "1": 134850
+    }
+  },
+  "independent_verification": {
+    "all_assertions_passed": true,
+    "n_runs": 6,
+    "verified_at": "2026-12-23T18:35:43+08:00",
+    "max_abs_artifact_score_difference": 5.884076781370595e-08,
+    "predictions_identical_at_threshold": true
+  },
+  "key_file_sha256": {
+    "报告/课程设计报告-张鑫华-20240104111.pdf": "b8ec3a560dae225bc942247a92bebdff1ceb43293c5f8e9fd657130f440a11bc",
+    "README.md": "9a5cf80a29be43947569b9df0d668ebc793c2f5186cbc70ec14ed4912bc11601",
+    "requirements.txt": "2d40148a808ff33b2497b47fa837b42fbfccf8191351f79048c786bd58d92f0a",
+    "config/experiment.json": "f3a6a2ec150fdb03fe486f506b8a4de93866d25387397cd360d8d028f3f969dc",
+    "data/audited_urls.csv": "018dab036b3d4b267eba4bbe530461526af2e9802c88298e98a59351f5e0d503",
+    "results/main_metrics.csv": "ca0f5c6a2d9fbb331b7047b7e8743a49d22b967940b4724d00ac50569392146a",
+    "results/summary_metrics.csv": "2ad16c1d30852ecbd1589ff75b8139fd6c3527ee97b08f7d70cd8b3f8fe98236",
+    "results/verification.json": "26a6ba3baab7f8d0c636b2822878334e9f7bf9179efd17c6e22d757e7c4d53ca",
+    "results/diagnostics/surface_cues.json": "463d43846e3466873d7f4eb0134553c1debfe0c1542e16dabda48108992db7e4",
+    "results/diagnostics/surface_normalized/summary.csv": "006f86e6666b285fce151d698875a200adb3a1c5698a9fc6125fa3b9d6347b65",
+    "报告/latex/main.tex": "d9e6175c591b312d64bd1546da67454cceef36b10f83115e3a656736fa48916d",
+    "报告/latex/references.bib": "b02f747d9c04dd94c5282935e1ec87a8bc1719f78fb7fc4470b27f936fc9b1ee",
+    "src/aggregate_results.py": "7512484521a2a7866fa221f1dd97ffc21bd9b690124d5fe6898e78aedb471aae",
+    "src/audit_data.py": "e1f63dd6d4180e16e3ec568fa9d99da5276babfc8f4842bceeac6857457a1804",
+    "src/diagnose_surface_cues.py": "1b86e88269923d33a755b92033b3fd7fd0a0c14280f1882314bc8aaa45b5418d",
+    "src/plot_diagnostics.py": "fb08aa3401e6027104cf0c482b897a2f5db5987d4b74c34b7cee59affcfc73dc",
+    "src/run_main_experiment.py": "714282bf3aa79409af1057c39ed791bef0a3f91624b12b31fd0fd7bf6a022307",
+    "src/run_surface_normalized_diagnostic.py": "df3f59e3c13b288362d622d022381212cba0953d528aa3ace999f4096e4134ea",
+    "src/verify_results.py": "8e0a6a522c097d6ed7707e82726fdac6fa88faa5ec63f67f1c54a3418e2d8d37",
+    "报告/figures/fig1_test_composition.png": "0ecbd65c342005a8a4e8e098d346fb3c82af3521be7e212e157fb31147d388f8",
+    "报告/figures/fig2_domain_overlap.png": "12c0ba90fb796b09e42072b2f3a59b950073357b1610dc63e417d5cdc96702eb",
+    "报告/figures/fig3_primary_metrics.png": "fb7ab9ec4f9f313d731da19e0ef783888d6c2a63d2c5156aebd6e5e2a5fe053e",
+    "报告/figures/fig4_precision_recall.png": "b64a001503e12b5b27d2a6fd442e95a4d5b145d996d33baa32f05176f866d228",
+    "报告/figures/fig5_surface_cues.png": "17b5127370712d01bafe0c32443e5651fcfc3b9f25cd54e7b08758974ad280c8",
+    "报告/figures/fig6_shortcut_sensitivity.png": "c23e3ac610845e083e04256874676039330671ba5947a19601f788dcfc7afb89"
+  },
+  "source_checks": {
+    "python_scripts_parsed": 7,
+    "results": "py_compile passed for all scripts"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "protocol_version": "1.0",
+  "frozen_at": "2026-12-23T18:08:00+08:00",
+  "purpose": "URL字符n-gram逻辑回归的随机划分与原始Domain分组划分主对照",
+  "source": {
+    "official_page": "https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset",
+    "archive_url": "https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip",
+    "archive_sha256": "0a639fd03aea6308c5b1c10c92aa23c2ce1505447a9137271865cd0badc9a59a",
+    "csv_name": "PhiUSIIL_Phishing_URL_Dataset.csv",
+    "csv_sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+    "license": "CC BY 4.0",
+    "citation": "Prasad, A. & Chandra, S. (2024). PhiUSIIL Phishing URL (Website) [Dataset]. UCI Machine Learning Repository. https://doi.org/10.1016/j.cose.2023.103545"
+  },
+  "population": {
+    "raw_rows": 235795,
+    "rule": "排除了标签冲突URL后，按原始URL字面值精确去重，保留首次出现；不改变大小写、不剥离追踪参数、不做域名规范化。",
+    "expected_rows": 235370,
+    "expected_legitimate_label1": 134850,
+    "expected_phishing_label0": 100520,
+    "positive_class": 0,
+    "negative_class": 1,
+    "group_column": "Domain",
+    "group_semantics": "原始Domain列的字面值，仅为数据集分组字段；不宣称等于规范化可注册域名。"
+  },
+  "features": {
+    "input_column": "URL",
+    "target_column": "label",
+    "excluded": "FILENAME仅作标识；其余网页内容/外链/标签派生指标一律不输入分类器；Domain仅用于分组与审计。",
+    "vectorizer": "TfidfVectorizer",
+    "analyzer": "char_wb",
+    "ngram_range": [2, 5],
+    "lowercase": true,
+    "min_df": 3,
+    "max_df": 1.0,
+    "sublinear_tf": true,
+    "norm": "l2",
+    "fit_scope": "每一折只对当次训练集fit_transform；测试集只transform。"
+  },
+  "classifier": {
+    "type": "LogisticRegression",
+    "solver": "liblinear",
+    "penalty": "l2",
+    "C": 1.0,
+    "class_weight": null,
+    "max_iter": 1000,
+    "tol": 0.0001,
+    "decision_threshold": 0.5
+  },
+  "splits": {
+    "test_fraction": 0.2,
+    "seeds": [42, 2024, 2026],
+    "random_row": "sklearn.model_selection.train_test_split，按标签分层，test_size=0.2，random_state=seed",
+    "domain_group": "sklearn.model_selection.GroupShuffleSplit，groups=原始Domain，test_size=0.2，random_state=seed；整组留出"
+  },
+  "metrics_primary": ["phishing_precision", "phishing_recall", "phishing_f1", "legitimate_fpr"],
+  "metrics_auxiliary": ["phishing_pr_auc_average_precision", "roc_auc", "accuracy"],
+  "aggregation": "对三个固定种子报告逐次值、均值、样本标准差(ddof=1)、最小值、最大值、极差；不做显著性宣称。",
+  "error_analysis": "每折保存测试集逐条预测；重点核查随机种子42的假阳性与假阴性、URL长度与得分分布；仅作描述，不据此调参。",
+  "secondary_control": "主对照之外若时间允许，对一个Domain分组留出的相同测试集比较排除该组与随机混入该组URL的训练条件；标明为探索性固定测试对照，不改主指标或阈值。",
+  "constraints": ["离线处理字符串，不请求任何数据集URL", "不按测试结果调参或挑种子", "不将观测差异全部归因为域名重叠", "随机结果有抽样波动"]
+}

@@ -1,0 +1,7 @@
+run_id,rows_total,train,test,domain_overlap,seen_rows,seen_phishing,seen_legitimate,confusion_matches,metrics_match
+random_row-seed42,235370,188296,47074,2079,3785,3773,12,True,True
+random_row-seed2024,235370,188296,47074,2089,3774,3766,8,True,True
+random_row-seed2026,235370,188296,47074,2025,3735,3727,8,True,True
+domain_group-seed42,235370,188738,46632,0,0,0,0,True,True
+domain_group-seed2024,235370,188865,46505,0,0,0,0,True,True
+domain_group-seed2026,235370,187212,48158,0,0,0,0,True,True

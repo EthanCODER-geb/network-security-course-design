@@ -1,0 +1,86 @@
+{
+  "verified_at": "2026-12-23T18:35:43+08:00",
+  "all_assertions_passed": true,
+  "n_runs": 6,
+  "data_sha256": "018dab036b3d4b267eba4bbe530461526af2e9802c88298e98a59351f5e0d503",
+  "config_sha256": "f3a6a2ec150fdb03fe486f506b8a4de93866d25387397cd360d8d028f3f969dc",
+  "run_checks": [
+    {
+      "run_id": "random_row-seed42",
+      "rows_total": 235370,
+      "train": 188296,
+      "test": 47074,
+      "domain_overlap": 2079,
+      "seen_rows": 3785,
+      "seen_phishing": 3773,
+      "seen_legitimate": 12,
+      "confusion_matches": true,
+      "metrics_match": true
+    },
+    {
+      "run_id": "random_row-seed2024",
+      "rows_total": 235370,
+      "train": 188296,
+      "test": 47074,
+      "domain_overlap": 2089,
+      "seen_rows": 3774,
+      "seen_phishing": 3766,
+      "seen_legitimate": 8,
+      "confusion_matches": true,
+      "metrics_match": true
+    },
+    {
+      "run_id": "random_row-seed2026",
+      "rows_total": 235370,
+      "train": 188296,
+      "test": 47074,
+      "domain_overlap": 2025,
+      "seen_rows": 3735,
+      "seen_phishing": 3727,
+      "seen_legitimate": 8,
+      "confusion_matches": true,
+      "metrics_match": true
+    },
+    {
+      "run_id": "domain_group-seed42",
+      "rows_total": 235370,
+      "train": 188738,
+      "test": 46632,
+      "domain_overlap": 0,
+      "seen_rows": 0,
+      "seen_phishing": 0,
+      "seen_legitimate": 0,
+      "confusion_matches": true,
+      "metrics_match": true
+    },
+    {
+      "run_id": "domain_group-seed2024",
+      "rows_total": 235370,
+      "train": 188865,
+      "test": 46505,
+      "domain_overlap": 0,
+      "seen_rows": 0,
+      "seen_phishing": 0,
+      "seen_legitimate": 0,
+      "confusion_matches": true,
+      "metrics_match": true
+    },
+    {
+      "run_id": "domain_group-seed2026",
+      "rows_total": 235370,
+      "train": 187212,
+      "test": 48158,
+      "domain_overlap": 0,
+      "seen_rows": 0,
+      "seen_phishing": 0,
+      "seen_legitimate": 0,
+      "confusion_matches": true,
+      "metrics_match": true
+    }
+  ],
+  "saved_artifact_reproduction": {
+    "run_id": "domain_group-seed42",
+    "max_abs_score_difference_vs_float32_csv": 5.884076781370595e-08,
+    "predictions_identical_at_threshold": true
+  }
+}

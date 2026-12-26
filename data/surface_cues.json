@@ -1,0 +1,77 @@
+{
+  "status": "post-hoc exploratory diagnostic; not a preregistered main model",
+  "rows": 235370,
+  "phishing": 100520,
+  "legitimate": 134850,
+  "patterns": [
+    {
+      "class": "phishing",
+      "surface_pattern": "https_with_www",
+      "count": 2445,
+      "class_share": 0.024323517707918824,
+      "population_share": 0.010387899902281514
+    },
+    {
+      "class": "phishing",
+      "surface_pattern": "https_without_www",
+      "count": 46440,
+      "class_share": 0.46199761241543974,
+      "population_share": 0.1973063686960955
+    },
+    {
+      "class": "phishing",
+      "surface_pattern": "non_https_with_www",
+      "count": 39273,
+      "class_share": 0.3906983684838838,
+      "population_share": 0.1668564387984875
+    },
+    {
+      "class": "phishing",
+      "surface_pattern": "non_https_without_www",
+      "count": 12362,
+      "class_share": 0.12298050139275767,
+      "population_share": 0.052521561796320684
+    },
+    {
+      "class": "legitimate",
+      "surface_pattern": "https_with_www",
+      "count": 134850,
+      "class_share": 1.0,
+      "population_share": 0.5729277308068148
+    },
+    {
+      "class": "legitimate",
+      "surface_pattern": "https_without_www",
+      "count": 0,
+      "class_share": 0.0,
+      "population_share": 0.0
+    },
+    {
+      "class": "legitimate",
+      "surface_pattern": "non_https_with_www",
+      "count": 0,
+      "class_share": 0.0,
+      "population_share": 0.0
+    },
+    {
+      "class": "legitimate",
+      "surface_pattern": "non_https_without_www",
+      "count": 0,
+      "class_share": 0.0,
+      "population_share": 0.0
+    }
+  ],
+  "transparent_rule": "predict legitimate iff scheme == https and hostname starts with www., otherwise phishing",
+  "rule_confusion_phishing_positive": {
+    "tp": 98075,
+    "fp": 0,
+    "fn": 2445,
+    "tn": 134850,
+    "phishing_precision": 1.0,
+    "phishing_recall": 0.9756764822920811,
+    "phishing_f1": 0.9876885117953624,
+    "legitimate_fpr": 0.0,
+    "accuracy": 0.9896121000977185
+  },
+  "interpretation_boundary": "A high score from surface cues is evidence of shortcut learnability in this dataset, not evidence that all legitimate sites use HTTPS+www or that phishing sites can be recognized by prefixes in deployment. The rule was constructed after looking at the data."
+}

@@ -1,0 +1,9 @@
+class,surface_pattern,count,class_share,population_share
+phishing,https_with_www,2445,0.024323517707918824,0.010387899902281514
+phishing,https_without_www,46440,0.46199761241543974,0.1973063686960955
+phishing,non_https_with_www,39273,0.3906983684838838,0.1668564387984875
+phishing,non_https_without_www,12362,0.12298050139275767,0.052521561796320684
+legitimate,https_with_www,134850,1.0,0.5729277308068148
+legitimate,https_without_www,0,0.0,0.0
+legitimate,non_https_with_www,0,0.0,0.0
+legitimate,non_https_without_www,0,0.0,0.0

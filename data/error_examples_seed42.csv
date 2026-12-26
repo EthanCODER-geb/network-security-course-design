@@ -1,0 +1,7 @@
+scheme,error_type,row_index,score_phishing,domain,url_length,url_defanged
+random_row,FN,220274,0.00083576073,www.dskuk.org,21,https[:]//www[.]dskuk[.]org
+random_row,FN,213210,0.00094581797,www.pastance.com,24,https[:]//www[.]pastance[.]com
+domain_group,FN,68155,0.0003857899,www.wow.ge,18,https[:]//www[.]wow[.]ge
+domain_group,FN,115815,0.00090290356,www.vsrouers.com,24,https[:]//www[.]vsrouers[.]com
+domain_group,FN,159181,0.0011141044,www.2vyou.com,21,https[:]//www[.]2vyou[.]com
+domain_group,FN,210894,0.0012541197,www.eassal.net,22,https[:]//www[.]eassal[.]net

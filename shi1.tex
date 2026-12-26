@@ -13,7 +13,7 @@
 \usepackage{enumitem}
 \usepackage{fancyhdr}
 \usepackage{seqsplit}
-\usepackage[hidelinks,bookmarksnumbered=true,pdftitle={古典密码与对称加密实现及模式分析},pdfsubject={网络安全课程设计报告（草稿）}]{hyperref}
+\usepackage[hidelinks,bookmarksnumbered=true,pdftitle={基于URL分组划分的钓鱼网址识别对照实验与原型},pdfauthor={张鑫华},pdfsubject={网络安全课程设计报告（实测终稿）}]{hyperref}
 \usepackage{gbt7714}
 \bibliographystyle{gbt7714-numerical}
 
@@ -21,7 +21,7 @@
 \newcommand{\hash}[1]{\texttt{\seqsplit{#1}}}
 \setlength{\parindent}{2em}
 \setlength{\parskip}{0.25em}
-\setlength{\emergencystretch}{1.5em}
+\setlength{\emergencystretch}{2em}
 \linespread{1.18}
 \captionsetup{font=small,labelsep=quad}
 
@@ -50,8 +50,8 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\lhead{\small 网络安全课程设计}
-\rhead{\small 古典密码与对称加密实现及模式分析}
+\lhead{\small 网络安全课程设计报告}
+\rhead{\small URL 分组划分的钓鱼网址识别对照实验}
 \cfoot{\small \thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 
@@ -65,366 +65,527 @@
 
 \begin{titlepage}
   \centering
-  \vspace*{1.0cm}
+  \vspace*{0.9cm}
   {\zihao{3}\bfseries 网络安全课程设计报告\par}
-  \vspace{1.1cm}
+  \vspace{1.0cm}
   \rule{\linewidth}{0.8pt}\par
-  \vspace{0.8cm}
-  {\zihao{2}\bfseries 古典密码与对称加密实现及模式分析\par}
+  \vspace{0.75cm}
+  {\zihao{2}\bfseries 基于 URL 分组划分的钓鱼网址识别\\[0.22cm]对照实验与原型\par}
   \vspace{0.45cm}
-  {\large 实验二（E02）· 纯 Python、AES-256-CBC 与图像密文结构对照\par}
+  {\large 课程设计 · 离线字符 n-gram 基线、数据泄漏审计与表面线索诊断\par}
   \vspace{0.6cm}
   \rule{\linewidth}{0.8pt}\par
   \vfill
   \begin{tabular}{r@{\quad}p{7.2cm}}
     课程名称： & 网络安全 \\[0.45em]
-    项目类型： & 课程设计 / 工程实验报告 \\[0.45em]
-    学生姓名： & \textbf{（按校方模板填写）} \\[0.45em]
-    学\qquad 号： & \textbf{（按校方模板填写）} \\[0.45em]
-    班\qquad 级： & \textbf{（按校方模板填写）} \\[0.45em]
-    指导教师： & \textbf{（按校方模板填写）} \\[0.45em]
-    实验日期： & 2026 年 12 月 22 日 \\
+    项目类型： & 课程设计 \\[0.45em]
+    学生姓名： & \textbf{张鑫华} \\[0.45em]
+    学\qquad 号： & \textbf{20240104111} \\[0.45em]
+    班\qquad 级： & \textbf{24级网络工程一班} \\[0.45em]
+    指导教师： & \textbf{赵文波} \\[0.45em]
+    完成日期： & 2026 年 12 月 23 日 \\
   \end{tabular}
   \vfill
-  \fcolorbox{red!55!black}{red!3}{%
-    \parbox{0.88\linewidth}{\centering\small
-      \textbf{版本状态：草稿。}核心计算、文件往返、图像对照均已实测；
-      原任务指定的 OpenSSL 命令行、加盐与口令派生证据待补，故不标“已完成”。}}
+  \fcolorbox{green!40!black}{green!3}{%
+    \parbox{0.89\linewidth}{\centering\small
+      \textbf{版本状态：实测终稿。}完成 2 种划分 $\times$ 3 个固定种子的 6 次主实验、独立结果校验、逐条错误分析与两组事后探索性诊断；脚本、原始指标、索引、图表与复现说明随工程交付。}}
   \vspace{0.8cm}
 \end{titlepage}
 
+\begingroup
+\setlength{\parskip}{0pt}
 \tableofcontents
+\endgroup
 \newpage
 
 \begin{abstract}
-在本地以纯 Python 实现凯撒、维吉尼亚和频率破译，用 \texttt{cryptography} 的 AES-256-CBC/PKCS\#7 接口完成文件往返，并对照同一合成图的 ECB/CBC 密文。频率分析选中正确移位 11，恢复 1155/1155 字母；两次随机 IV 加密密文不同，ECB 保留 12184 个重复块，CBC 的 12288 个密文块全异。本机缺 OpenSSL CLI，仅为库接口实测草稿。
+针对钓鱼网址识别中“按行随机划分可能把同一域名的其他网址同时留在训练集与测试集”的问题，本项目在 PhiUSIIL 公开数据上实现了只读 URL 字符串的可复现离线基线。原始表 235\,795 行，逐字审计并去掉 425 行完全重复 URL 后保留 235\,370 条，其中钓鱼 100\,520 条、正常 134\,850 条。以字符词边界 2--5-gram 的 TF-IDF 表示 URL，训练 L2 正则逻辑回归，每种划分使用固定种子 42、2024、2026，共完成 6 次拟合。主实验中，两种划分的钓鱼精确率均为 1.000000、正常样本误报率均为 0；随机按行的召回率、F1 均值为 0.992589、0.996280，Domain 分组为 0.992063、0.996015。均值差极小，且逐种子差值方向不一致，不能宣称某种划分显著更优。随机划分的测试集中有 3\,735--3\,785 行来自训练已见 Domain（约 7.93\%--8.04\%），其中绝大多数为钓鱼记录；分组划分的 Domain 交集严格为 0。更重要的是，主结果之后的两组探索性诊断发现：全量数据中正常 URL 全部采用 HTTPS 且主机名以 www. 开头；仅凭这两条表面线索构造的透明规则即可达到 0.987689 的 F1；在保持其余设置不变、同时规范化训练与测试字符串后，两方案平均 F1 回落到 0.884461 与 0.884902，召回率回落约 18.3 个百分点。结果表明，主实验的近满分主要反映当前数据集上协议与 www 前缀的可学习性，不能解释为模型具有稳健的真实钓鱼语义识别能力；Domain 分组消除了字面域重叠，却不会自动消除跨类别共享的表面捷径。
 
 \vspace{0.5em}
-\noindent\textbf{关键词：}古典密码；频率分析；AES-256-CBC；PKCS\#7；ECB/CBC；可复现实验
+\noindent\textbf{关键词：}钓鱼网址识别；数据泄漏；Domain 分组划分；字符 n-gram；TF-IDF；逻辑回归；捷径学习；可复现实验
 \end{abstract}
 
-\section{实验目的与要求}
+\section{绪论}
 
-\textbf{依据。}工作区原始讲义《密码学基础——对称加密》第 14 页“实验衔接”\cite{course-ch02}。本报告只写实际取得的本地证据，不把讲义要求或预期现象当成运行结果。
+\subsection{研究背景}
 
-\textbf{知识目标。}理解移位代换、多表代换、分组密码工作模式、初始向量（IV）、填充与扩散；能用本轮实测解释“为什么 ECB 会泄露模式，而 CBC 不直接保留相同密文块”。
+钓鱼邮件、仿冒登录页和恶意广告常通过 URL 诱导用户访问。基于 URL 字面字符串的检测器只依赖地址本身，不打开网页、不执行脚本，具有低延迟、易部署的优点。然而，同样低的计算成本也意味着模型可能抓住容易学习的表面规律：是否使用 \texttt{https}、是否带 \texttt{www.}、域名长度、路径分隔符或某个顶级域。若这些规律只在这一份数据中与标签高度共现，离线测试就会“看起来几乎完美”，却未必迁移到新的域名、新的钓鱼活动或用户真实收到的链接。
 
-\textbf{能力目标。}独立实现古典密码并用统计指标破译；设计控制变量对照，保存参数、原始密文与可复核输出；说明结论的适用边界。
+课程任务书把“评价方式是否高估模型”作为核心问题：按行随机划分时，属于同一 Domain 的不同 URL 可以分别进入训练与测试；整组留出的 Domain 分组划分则要求测试域名在训练时完全未出现。直观上，前者允许模型利用已见域名的表面记忆，后者更接近对陌生域名的评价。但实际差异大小、方向以及数据构成是否随划分改变，都必须由实验回答，不能预设“分组一定显著降分”，也不能把主指标差异直接当作因果结论。
+
+\subsection{研究问题与可证伪预期}
+
+本项目冻结以下两个主问题，并在主结果完成后追加一个明确标注为探索性的诊断问题：
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{RQ1（主实验）}：在相同数据、相同 URL 分类器与相同评价口径下，随机按行划分与按原始 Domain 分组划分的钓鱼类精确率、召回率、F1、正常样本误报率有何差异，各固定种子的波动如何？
+  \item \textbf{RQ2（主实验）}：随机划分的测试集中有多少记录来自训练已见 Domain，其标签构成是什么？分组后该重叠是否为 0，测试类别比例是否随之变化？
+  \item \textbf{RQ3（事后探索）}：近满分结果在多大程度上依赖协议与 \texttt{www.} 等表层线索？若同时改变训练和测试的字面表面形式，模型表现是否保持？
+\end{itemize}
+
+\textbf{可证伪预期。}随机划分的测试集会出现已见 Domain；分组划分可以切断这一字面重叠。若分组后的主指标没有下降、没有变化，或不同种子互有胜负，应如实报告“未见稳定的实质差异”，而不是强行支持预设。
+
+\subsection{主要工作与贡献}
 
 \begin{enumerate}[label=\arabic*.,leftmargin=*]
-  \item 用纯 Python 实现凯撒、维吉尼亚，并对自己制造的凯撒密文做频率分析。\textbf{已实测}，见第 \ref{sec:classical} 节。
-  \item 用 \texttt{openssl enc -aes-256-cbc} 做文件加解密，观察 IV、盐、填充与重复加密差异。\textbf{部分完成}：已用 \texttt{cryptography} 高层接口加密真实文件并观察随机 IV、PKCS\#7、重放与篡改 IV；本机未找到 \texttt{openssl} CLI，命令行盐头/派生流程原文输出待补，见第 \ref{sec:aes}、\ref{sec:issues} 节。
-  \item 对同一图片做 ECB/CBC 加密并比较密文结构与可视化。\textbf{已实测库等价流程}，见第 \ref{sec:image} 节。
+  \item \textbf{可审计的数据基线。}核对 UCI 数据来源、版本、哈希和标签计数，只读取四个必要字段；精确定位并去除 425 条重复 URL，不把网页内容特征偷偷输入分类器。
+  \item \textbf{冻结协议与六次主实验。}在查看主结果前固定特征、分类器、阈值、种子与评价口径；每次只在训练折拟合词表，测试折仅变换，保存索引、逐条预测、系数和指标。
+  \item \textbf{多层次校验。}独立脚本重算混淆矩阵及指标，并核对每折的索引划分、Domain 交集、标签映射；重新加载已保存的模型，验证其预测与结果表一致。
+  \item \textbf{从指标到机制的解释。}除常规误差分析外，对原始系数、全量表面形式和规范化压力测试做三角互证，解释为何“分组不降分”并不等于“模型稳健”。
 \end{enumerate}
 
-\textbf{交付说明。}工作区材料未给出指定封面、页数与硬截止；本报告使用可替换的通用 LaTeX 工程模板，收到教师或学院要求后优先替换，不猜测硬性规定。
+\section{原理与评价口径}
 
-\section{实验范围、环境与安全边界}
+\subsection{URL 词法特征与分组泄漏}
 
-\begin{table}[H]
+URL 由协议、主机名、端口、路径、查询串等部分组成。字符 n-gram 将连续若干字符作为特征，不依赖分词器，对域名拼写、协议前缀和路径分隔符都敏感。其优势是训练快、可解释为线性权重；风险是当标签与固定模板相关时，分类器可能主要记住模板而不是钓鱼意图。
+
+设数据中的分组字段为原始 \texttt{Domain} 列。随机按行划分把每一行视作独立样本；若域名 $d$ 同时出现在训练集与测试集，则测试集中所有 $d$ 的记录都计为“已见域名记录”。由于本项目已在全量上按 URL 字面值去重，所以这些记录是\textbf{同一 Domain 的不同 URL}，不是完全相同的输入行。Domain 分组划分则把同一原始 Domain 的所有行放入同一侧，使训练与测试的字面域交集为 0。需要注意，原始 \texttt{Domain} 字符串不等同于规范化可注册域名（如 eTLD+1），因此本报告只宣称切断了\textbf{字面域}重叠，不宣称解决了全部组织或子域关联。
+
+\subsection{字符 TF-IDF 与逻辑回归}
+
+对每条 URL 提取字符词边界 n-gram，$n\in\{2,3,4,5\}$。词频采用次线性缩放，逆文档频率与 L2 归一化由 scikit-learn 的 \texttt{TfidfVectorizer} 实现\cite{pedregosa2011,sklearn2026}。词表仅在当前训练折拟合，最小文档频率 \texttt{min\_df=3}。随后拟合二分类逻辑回归：
+\[
+  \widehat{p}(y=1\mid \mathbf{x})=\sigma(\mathbf{w}^{\top}\mathbf{x}+b),\qquad
+  \sigma(z)=\frac{1}{1+e^{-z}}.
+\]
+这里重编码后的正类 $y=1$ 表示原标签 0（钓鱼），负类 $y=0$ 表示原标签 1（正常）。配置固定 L2 正则、$C=1.0$、\texttt{liblinear} 求解器、最大迭代 1000、收敛容差 $10^{-4}$，阈值 $\tau=0.5$：$\widehat{p}\ge\tau$ 判为钓鱼。测试阶段不再更新词表或模型参数。
+
+\subsection{指标定义}
+
+以钓鱼为正类，记 TP、FP、FN、TN 分别为正确识别的钓鱼、误报为钓鱼的正常、漏报的钓鱼、正确放行的正常，则
+\[
+  P=\frac{TP}{TP+FP},\qquad
+  R=\frac{TP}{TP+FN},\qquad
+  F_1=\frac{2PR}{P+R},\qquad
+  \mathrm{FPR}=\frac{FP}{FP+TN}.
+\]
+精确率回答“报警中有多少是真的”，召回率回答“钓鱼中有多少被拦住”，FPR 反映正常流量被误伤的比例。辅助报告 PR-AUC（以平均精确率 AP 计）、ROC-AUC 与准确率。AP/ROC-AUC 计算使用连续得分，不依赖 0.5 阈值，但主表仍保留阈值化混淆矩阵，避免只展示平滑排序指标。三个种子仅用于描述均值、样本标准差（ddof$=1$）与极差；$n=3$ 不做显著性检验，也不宣称统计显著或因果。
+
+\section{数据审计与实验设计}
+
+\subsection{数据来源、许可与审计结果}
+
+数据来自 UCI Machine Learning Repository 的 PhiUSIIL Phishing URL (Website) 数据集（ID 967）\cite{phi2024}，发布许可为 CC BY 4.0。压缩包及原始 CSV 的 SHA-256 均在冻结配置和审计 JSON 中记录。原始 CSV 共 235\,795 行、56\,854\,345 字节；本项目只读取 \path{FILENAME}、\path{URL}、\path{Domain}、\path{label} 四列。文件名只作记录标识，其余网页内容、外链数量或标签派生列一律不进入特征，Domain 仅用于分组、审计与误差定位。审计结果见表~\ref{tab:audit}。
+
+\begin{table}[htbp]
 \centering
-\footnotesize
+\small
 \setlength{\tabcolsep}{4pt}
-\caption{实验环境与证据边界}\label{tab:env}
-\begin{tabular}{@{}L{2.8cm}L{6.9cm}L{5.1cm}@{}}
+\caption{原始数据与清理口径审计}\label{tab:audit}
+\begin{tabular}{@{}L{4.0cm}L{10.8cm}@{}}
 \toprule
-项目 & 实际值或待确认项 & 证据 \\
+项目 & 审计结果 \\
 \midrule
-范围与授权边界 & 仅本机、自造英文、合成图像、公开教学标签派生测试密钥；不采集真实通信、不破解他人口令、不接触生产秘密 & 脚本范围声明；原始运行记录 \\
-主机/系统 & Windows 11（\texttt{Windows-11-10.0.26200-SP0}）；本地普通进程，非公网测试 & \texttt{run\_meta.json} \\
-Python & 3.14.6，本机 Python 314 解释器 & 运行记录首部 \\
-库版本 & \texttt{cryptography 50.0.0}（绑定后端自报 OpenSSL 4.0.1）；\texttt{Pillow 13.0.0} & 运行记录首部；元信息 \\
-OpenSSL CLI & 未在 PATH 或已探测常见安装路径发现；库后端存在不等于 \texttt{openssl.exe} 可调用 & 运行记录、结构化结果 \\
-原始输入 & 自编英文样本；中文教学说明 176 UTF-8 字节；Pillow 合成 256$\times$256 RGB 图。均可由脚本重建，无外部隐私数据 & 源码常量与生成函数 \\
-实测时间 & 最终成功运行：2026-12-22 20:32:48 +08:00；日志保存本轮起止时间与全部断言结果 & \texttt{运行记录.txt}、\texttt{run\_meta.json} \\
+原始规模 & 235\,795 行；标签 1（正常）134\,850 行，标签 0（钓鱼）100\,945 行 \\
+字段质量 & URL、Domain 空值均为 0；标签仅含数值 0/1，无缺失或非数值 \\
+URL 重复 & 235\,370 个不同字面值；425 个重复组、每组 2 行，多出 425 行；冲突标签组为 0 \\
+去重规则 & 按原始 URL 精确字面值去重并保留首次出现；不改大小写、不剥离参数、不做域名规范化；标签 0 的计数由 100\,945 降为 100\,520 \\
+最终分析表 & 235\,370 行：钓鱼 100\,520（42.707\%）、正常 134\,850（57.293\%）；原始 Domain 字面值 220\,086 个 \\
+原始文件校验 & SHA-256：\hash{a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6} \\
+使用边界 & 全程离线读取本地字符串，不访问、不解析、不点击任何样本 URL；报告中的错误样本均 defang \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{教学密钥说明。}AES 测试密钥为 \hash{SHA-256(b"E02-AES-256-TEACHING-KEY-NOT-FOR-PRODUCTION")}，实际 256 bit。它只用于复现实验，不是生产密钥，也不能用于真实数据。
+这里有一个值得保留的审计细节：指南或预览材料中的部分计数与原始文件并不完全同名同口径，例如原始表与去重后表的钓鱼数相差恰好 425。项目没有用预期数字覆盖实测值，而是保存原始频数、重复组大小和去重后计数，再由断言约束后续实验读取的最终表。审计后的分析表 SHA-256 为 \hash{018dab036b3d4b267eba4bbe530461526af2e9802c88298e98a59351f5e0d503}。
 
-\section{原理与实验设计}
+\subsection{变量、控制条件与冻结超参数}
 
-\subsection{核心原理}
+主对照的自变量是划分方案，因变量是第 3.3 节的指标。固定的数据、特征、分类器与阈值见表~\ref{tab:config}。训练/测试比例均为 80\%/20\%；两种方案并非在所有方面都可完全相同：随机按行按标签分层，因此三个种子的训练类频数固定；Domain 分组不按类分层，整组留出会改变训练和测试的类别比例与总行数。这一差异本身是 RQ2 的观测对象，也是不能把指标差全部归因于单一机制的原因。
 
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{冻结的主实验配置（协议版本 1.0）}\label{tab:config}
+\begin{tabular}{@{}L{3.2cm}L{11.6cm}@{}}
+\toprule
+环节 & 固定设置 \\
+\midrule
+输入/目标 & 仅原始 \path{URL} 字符串；原标签 0 重编码为钓鱼正类 1，原标签 1 为正常负类 0 \\
+文本表示 & \texttt{TfidfVectorizer}；\texttt{analyzer=char\_wb}，$n\in[2,5]$，\texttt{lowercase=True}，\texttt{min\_df=3}，\texttt{max\_df=1.0}，次线性 TF，L2 范数 \\
+分类器 & \texttt{LogisticRegression}；\texttt{solver=liblinear}、L2、$C=1.0$、无类别重加权、\texttt{max\_iter=1000}、\texttt{tol=1e-4}、随机状态取种子 \\
+决策规则 & 钓鱼概率得分 $\ge 0.5$ 判为钓鱼；不改阈值，不按测试结果挑选模型或种子 \\
+随机按行 & \texttt{train\_test\_split}，$\texttt{test\_size}=0.2$，\texttt{stratify=y}，固定 \texttt{random\_state} \\
+Domain 分组 & \texttt{GroupShuffleSplit}，$\texttt{groups=}$原始 Domain 字面值，$\texttt{test\_size}=0.2$，整组进入同一侧 \\
+种子与主指标 & 种子 42、2024、2026；主指标为钓鱼 Precision、Recall、F1、正常 FPR；辅助 AP、ROC-AUC、Accuracy \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+按时间顺序，主协议记录冻结时间为 2026-12-23 18:08（UTC+8），随后才运行六次主拟合。表面线索审计与规范化压力测试是在看到主结果后提出的，统一放在 \texttt{results/diagnostics/} 并标注“post-hoc exploratory”，既不替换主指标，也不参与选种子、调参或阈值。
+
+\subsection{实现流程与复现架构}
+
+原型全部为本地 Python 脚本，位于工程 \path{src/}，输出与配置分离：
 \begin{enumerate}[label=\arabic*.,leftmargin=*]
-  \item \textbf{凯撒密码}是移位代换。对英文字母用 0--25 编号，加密 $C=(P+k)\bmod 26$，解密 $P=(C-k)\bmod 26$；本实现保留大小写与标点。只有 25 个非零移位，穷举空间很小，且单字母频率位置不随移位改变。
-  \item \textbf{维吉尼亚密码}按密钥字母循环选择不同移位，属于多表代换。本实现只为英文字母推进密钥位置，非字母原样保留；解密使用相反移位。
-  \item \textbf{频率分析与卡方统计。}对每个候选移位解密，统计 A--Z 观察次数 $O_c$，与英文参考分布给出的期望次数 $E_c=Np_c$ 比较：
-  \[
-    \chi^2=\sum_{c=\mathrm{A}}^{\mathrm{Z}}\frac{(O_c-E_c)^2}{E_c}.
-  \]
-  本实验取卡方值最小的候选。它依赖语料较长、统计特征接近参考英文；短文本、专业缩写、其他语言不保证命中。
-  \item \textbf{AES-CBC。}AES 分组长度 128 bit；CBC 加密中 $C_i=E_K(P_i\oplus C_{i-1})$，$C_0=IV$，解密相应反向链接。PKCS\#7 将消息填到 16 字节对齐；若明文已对齐，必须追加完整 16 字节填充块，解密后去除并校验。
-  \item \textbf{ECB 与 CBC 的结构差异。}ECB 对每个明文块作同一确定性映射，相同明文块必得相同密文块；CBC 通过前一密文块与 IV 链接，即使明文块相同，其加密输入也因位置和链接状态不同而改变。图片原始像素有大量平坦区域和重复块，是把差异可视化的合适对照。
+  \item \path{audit_data.py} 读取原始表，核对字段、重复与标签，写出审计 JSON 与仅含四列的 \path{data/audited_urls.csv}。
+  \item \path{run_main_experiment.py} 先为每个种子生成并保存随机/分组索引；再按方案、种子循环，每折重新拟合向量化器与分类器；落盘 \path{metrics.json}、逐条 \path{predictions.csv}、\path{coefficients.csv}，并将六次结果汇总到 \path{main_metrics.csv}。
+  \item \path{aggregate_results.py} 计算均值、样本标准差、配对差、错误摘要与图 1--4；\path{verify_results.py} 独立重算校验。
+  \item \path{diagnose_surface_cues.py} 审计字面协议/www 形式并评估透明规则；\path{run_surface_normalized_diagnostic.py} 在独立目录重做六次探索拟合；\path{plot_diagnostics.py} 生成图 5--6。
 \end{enumerate}
 
-\subsection{假设与变量}
+核心训练路径可压缩为下面的伪代码；完整可运行实现及配置哈希见附录。
+\begin{lstlisting}[language=Python]
+for scheme in ["random_row", "domain_group"]:
+    for seed in [42, 2024, 2026]:
+        train_idx, test_idx = saved_split(scheme, seed)
+        vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5),
+                              lowercase=True, min_df=3, sublinear_tf=True)
+        X_train = vec.fit_transform(URL[train_idx])   # fit ONLY on training fold
+        X_test  = vec.transform(URL[test_idx])
+        model = LogisticRegression(solver="liblinear", l2, C=1.0, ...)
+        model.fit(X_train, y[train_idx])
+        score = model.predict_proba(X_test)[:, 1]
+        pred = (score >= 0.5)
+        save_metrics_predictions_and_coefficients(scheme, seed)
+\end{lstlisting}
 
-\begin{table}[H]
+\subsection{独立校验与工程排错}
+
+\path{verify_results.py} 对六折逐一重算：训练与测试索引无交且并集恰为 235\,370 行；读取的预测行序与测试索引一致；由概率与阈值重新生成的预测、混淆矩阵、Precision、Recall、F1、FPR、AP、ROC-AUC 与主表相符。最终 \path{verification.json} 的 \path{all_assertions_passed} 为 \path{true}，六个 \path{confusion_matches} 与 \path{metrics_match} 均为 \path{true}。重新加载 Domain 分组种子 42 的压缩模型工件，与 CSV 中以 float32 保存的得分最大绝对差为 $5.884\times10^{-8}$，阈值化后的预测完全一致，属于数值序列化精度范围。
+
+开发过程中实际出现并修正了三类问题：初始类别构成图采用对数刻度、下界高于部分柱高，视觉上截断基线；Domain 重叠图的小分段文字相互重叠，且截断柱状图放大了微小差异；校验脚本初次运行出现布尔展开与缺失值选项的编程错误。对应处理是以 0 为基线重画整样本构成图、缩短标注、将主指标改为菱形均值加逐种子点图，并修正校验脚本后重跑全部断言。上述修订只影响展示或校验实现，不改模型、划分、指标定义或任何测试结果。
+
+\section{主实验结果}
+
+\subsection{划分后的类别构成与字面域重叠（RQ2）}
+
+表~\ref{tab:splits} 给出六次实验的样本规模与类别构成，图~\ref{fig:composition} 直观比较各测试集的钓鱼/正常比例，表~\ref{tab:overlap} 与图~\ref{fig:overlap} 给出字面域统计。所有数字均来自保存的索引与 \path{main_metrics.csv}，而不是用预期分组比例推算。
+
+\begin{table}[htbp]
 \centering
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\caption{待验证假设、控制变量与判定指标}\label{tab:hyps}
-\begin{tabular}{@{}L{0.9cm}L{4.8cm}L{2.8cm}L{3.1cm}L{3.1cm}@{}}
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{六次主实验的训练/测试行数与测试类别构成}\label{tab:splits}
+\begin{tabular}{@{}L{2.05cm}L{0.95cm}L{1.60cm}L{1.45cm}L{1.65cm}L{1.65cm}L{1.65cm}@{}}
 \toprule
-编号 & 假设 & 自变量 & 对照/基线 & 观测指标 \\
+划分 & 种子 & 训练行 & 测试行 & 测试钓鱼 & 测试正常 & 钓鱼占比 \\
 \midrule
-H1 & 较长英文语料下，频率卡方能选出凯撒正确移位 & 候选移位 0--25 & 保密加密移位 11；参考英文字符分布 & 卡方值排名、恢复字母一致数 \\
-H2 & 同密钥、同明文用不同随机 IV，CBC 密文不同；显式重放同 IV 则相同 & IV（随机新值/重复旧值） & run1；run2；replay & IV、密文 SHA-256、不同字节位置数、往返一致性 \\
-H3 & ECB 密文预览保留重复块结构，CBC 不保留相同明文块为相同密文块 & AES 模式：ECB/CBC & 同一合成图、同一 256 bit 密钥、同一分块方式 & 不同密文块数、冗余块数、单块最高出现次数、图像预览 \\
+随机按行 & 42 & 188\,296 & 47\,074 & 20\,104 & 26\,970 & 42.707\% \\
+随机按行 & 2024 & 188\,296 & 47\,074 & 20\,104 & 26\,970 & 42.707\% \\
+随机按行 & 2026 & 188\,296 & 47\,074 & 20\,104 & 26\,970 & 42.707\% \\
+Domain 分组 & 42 & 188\,738 & 46\,632 & 19\,709 & 26\,923 & 42.265\% \\
+Domain 分组 & 2024 & 188\,865 & 46\,505 & 19\,509 & 26\,996 & 41.950\% \\
+Domain 分组 & 2026 & 187\,212 & 48\,158 & 21\,209 & 26\,949 & 44.040\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{控制变量。}同一脚本版本、同一台机、连续运行；任务二固定明文、密钥、算法和填充；任务三固定原图像素、密钥和块大小。因变量和判定在运行前写入程序断言或统计逻辑，未用预期值代替实测值。
-
-\section{实验过程与原始记录}
-
-\subsection{任务一：古典密码实现与频率分析}\label{sec:classical}
-
-在课程工作区根目录执行；运行器输出同时由脚本写入原始日志。Python 安装于当前用户目录时，可用环境变量表示解释器位置（行末反引号为 PowerShell 续行符）：
-\begin{lstlisting}[numbers=none]
-& "$env:LOCALAPPDATA\Programs\Python\Python314\python.exe" -X utf8 `
-  '.\自动化\交付\实验报告\E02\e02_crypto_lab.py'
-\end{lstlisting}
-
-\textbf{实测摘录（与最终运行记录一致）：}
-\begin{lstlisting}[numbers=none]
-Caesar 明文 : Attack at dawn! XYZ xyz.
-Caesar k=3 加密: Dwwdfn dw gdzq! ABC abc.
-Caesar k=3 解密: Attack at dawn! XYZ xyz.
-自检: k=3 标准向量通过；k=0..25 共26组加解密往返一致，大小写/空格/标点保留。
-Vigenère 明文=ATTACKATDAWN 密钥=LEMON
-Vigenère 密文=LXFOPVEFRNHR；解密=ATTACKATDAWN；标准向量通过。
-Vigenère 混合文本解密: Attack at dawn! Keep the method public; protect the KEY.
-频率分析样本: 自编英文 1155 个字母；加密时保密移位 k=11。
-  #1 k=11  chi_square=  40.9341  前52字母预览=Cryptographyisthescienceofprotectinginformationwheno
-  #2 k=17  chi_square=3017.1160  前52字母预览=Wlsjnialujbscmnbymwcyhwyizjlinywnchachzilguncihqbyhi
-结论: 自动选出 k=11，与加密密钥一致；恢复字母与自造原文一致 1155/1155。
-候选明文最高频字母: E=159（13.77%）、T=104（9.00%）、A=102（8.83%）、S=92（7.97%）、O=77（6.67%）、I=72（6.23%）。
-\end{lstlisting}
-
-\begin{table}[H]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\caption{古典密码实现与频率破译实测}\label{tab:classical}
-\begin{tabular}{@{}L{2.35cm}L{4.0cm}L{5.0cm}L{3.3cm}@{}}
-\toprule
-试验 & 输入/参数 & 实测观察 & 结论 \\
-\midrule
-凯撒标准向量 & \texttt{Attack at dawn! XYZ xyz.}，$k=3$ & 密文 \texttt{Dwwdfn dw gdzq! ABC abc.}；解密还原 & 大小写保留、字母循环正确；末尾 XYZ 回绕为 ABC \\
-凯撒往返 & $k=0,\ldots,25$ & 26 组全部恢复原文 & 该样本/编码规则下加解密互逆 \\
-维吉尼亚标准向量 & \texttt{ATTACKATDAWN}，\texttt{LEMON} & \texttt{LXFO\-PVE\-FRNHR}，解密回原文 & 重复密钥流实现正确 \\
-维吉尼亚混合文本 & 含大小写、标点、空格的句子 & 解密得到 \texttt{Attack at dawn! Keep the method public; protect the KEY.} & 非字母不推进密钥且原样保留 \\
-频率攻击 & 自造英文 1155 字母，未知 $k$；穷举 0--25 & 第一名 $k=11$，$\chi^2=40.9341$；第二名 $k=17$，$\chi^2=3017.1160$；1155/1155 字母恢复 & 在较长英文样本上支持 H1；不代表任意短密文都可破 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-完整 25 个候选及卡方值见仓库文件 \texttt{data/caesar\_break\_candidates.csv}，最佳候选 26 字母频数/参考分布见 \texttt{data/caesar\_frequency\_best\_key.csv}。脚本从本轮实际恢复的字母统计生成图 \ref{fig:freq}，并非示意图。
-
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.96\linewidth]{caesar_frequency_chart.png}
-  \caption{凯撒频率分析：恢复文本观察频率与英文参考分布并列柱状图（由本轮实测统计生成）}\label{fig:freq}
+  \includegraphics[width=0.98\linewidth]{fig1_test_composition.png}
+  \caption{各次实验的测试集类别构成。线性纵轴从 0 起，标注为行数与类内占比。}\label{fig:composition}
 \end{figure}
 
-\textbf{分析。}最佳与次优卡方差约 2976.18，正确移位在统计上明显分离；E、T、A 等高频字母与英文特征一致。该结果证明代换密码在语料足够长时频率特征可利用，不是对现代分组密码的攻击。
-
-\subsection{任务二：AES-256-CBC 文件加解密与对照}\label{sec:aes}
-
-\textbf{实际执行。}脚本把同一段中文教学明文以 UTF-8 写入 \texttt{AES测试明文.txt}（176 字节），加密端从磁盘读入并写出二进制密文；解密端重新读取密文，去除填充后写出恢复文本，并与原文件逐字节比较。没有只比较内存字符串。
-
-\begin{lstlisting}[numbers=none]
-AES密钥长度=256 bit；分组长度=128 bit；模式=CBC；填充=PKCS#7。
-明文字节数=176；明文字节SHA-256=d8eb0000a67338277c4c1f21e1c5e5d0aa96243bf7ca7052dc30fac801a995f4
-\end{lstlisting}
-
-最终一轮的三次文件运行见表 \ref{tab:aesruns}；原始文件与完整结构化输出保存在自动化证据目录，整理后的 CSV 在仓库 \path{data/aes_cbc_runs.csv} 与 \path{data/aes_comparison_summary.csv}。
-
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\caption{AES-256-CBC 文件运行：随机 IV 与同 IV 重放对照}\label{tab:aesruns}
-\begin{tabular}{@{}L{2.05cm}L{4.0cm}L{0.95cm}L{4.25cm}L{3.0cm}@{}}
+\small
+\setlength{\tabcolsep}{3.6pt}
+\caption{训练/测试的原始 Domain 字面值与“已见域名”记录}\label{tab:overlap}
+\begin{tabular}{@{}L{2.05cm}L{0.95cm}L{2.55cm}L{1.35cm}L{1.50cm}L{1.50cm}L{2.05cm}@{}}
 \toprule
-运行 & 16 字节 IV（hex） & 密文字节数 & 密文 SHA-256（hex） & 磁盘回读解密 \\
+划分 & 种子 & 训练/测试独有域数 & 域交集 & 已见测试行 & 占测试比例 & 已见行中钓鱼/正常 \\
 \midrule
-run1：新随机 IV & \hash{3a62079d9bca614288e0e174fb4355aa} & 192 & \hash{75456dea04cec5a4ac1f39bc846983b6d1627f4dcb2d4e298987949f57671d3e} & 176 字节，与原明文 SHA-256 相同 \\
-run2：另一新随机 IV & \hash{60f423a4ecc31e666fbb3fbfec3077d0} & 192 & \hash{7b3ddb59bef4edc2b4585530437c22302deff2c17b62d315044ae1b30b72f2b8} & 176 字节，哈希相同 \\
-replay：复用 run1 IV & \hash{3a62079d9bca614288e0e174fb4355aa} & 192 & \hash{75456dea04cec5a4ac1f39bc846983b6d1627f4dcb2d4e298987949f57671d3e} & 176 字节，哈希相同 \\
+随机按行 & 42 & 176\,979 / 45\,186 & 2\,079 & 3\,785 & 8.041\% & 3\,773 / 12 \\
+随机按行 & 2024 & 176\,938 / 45\,237 & 2\,089 & 3\,774 & 8.017\% & 3\,766 / 8 \\
+随机按行 & 2026 & 176\,916 / 45\,195 & 2\,025 & 3\,735 & 7.934\% & 3\,727 / 8 \\
+Domain 分组 & 42 & 176\,068 / 44\,018 & 0 & 0 & 0 & 0 / 0 \\
+Domain 分组 & 2024 & 176\,068 / 44\,018 & 0 & 0 & 0 & 0 / 0 \\
+Domain 分组 & 2026 & 176\,068 / 44\,018 & 0 & 0 & 0 & 0 / 0 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-对应密文前缀：run1 为 \hash{c61b84fdac423355fc87fd3531a2f14c}，run2 为 \hash{41296cc126bc244dc75530d690d0c3d7}。证据目录保留了三次二进制密文和解密文本，可逐字节复核。
-
-\textbf{对照结果。}
-\begin{itemize}[leftmargin=*,itemsep=0.15em]
-  \item 176 字节本身是 16 的倍数，因此 PKCS\#7 追加了\textbf{完整一个 16 字节填充块}，总密文 192 字节，而非不填充或只补 0 字节。
-  \item run1 与 run2：密钥、明文、算法均同，只有随机 IV 不同；两密文不同位置计 \textbf{191/192 字节}。这说明不能把“随机 IV 后每一字节都必然不同”当成硬保证；单字节不相同概率为 255/256，本次有 1 个位置偶然相等符合随机现象。整段密文及 SHA-256 明显不同，往返都精确还原。
-  \item run1 与 replay：同密钥、同明文、显式复用同 IV，重放密文逐字节相同、SHA-256 相同。\textbf{CBC 并不会让任意两次加密必然不同；差异来自新随机 IV（或不同链接状态）。}生产协议必须保证 IV 不可预测且不复用，不能由可预测计数器或固定值随意替代。
-  \item 补充篡改校验：把 run1 的 IV 首字节翻转 1 bit 再解密，结果只有明文字节位置 0 改变，其余 175 字节不变。IV 不是秘密认证标签；若攻击者能改 IV/密文而不被检测，可能可控地改变明文。本实验只作本地缺陷观察，不针对真实系统。
-  \item 边界校验：16 字节明文加密得到 32 字节密文，往返正确，进一步确认完整填充块规则。
-\end{itemize}
-
-\textbf{与 OpenSSL \texttt{enc} 的差别及当前缺口。}上述输出使用 \texttt{cryptography.hazmat} 的 AES-CBC 高层原语，库自动按 PKCS\#7 填充；密钥由脚本 SHA-256 教学标签得到并显式传入，\textbf{未产生 OpenSSL \texttt{enc} 默认口令模式的 \texttt{Salted\_\_} 文件头}。本记录只证明库接口的参数、填充、随机 IV 与 CBC 特性。本机无 \texttt{openssl} 可执行文件，讲义要求的 CLI 命令、版本输出、\texttt{-p} 观察及加盐派生仍属“待验证”，须在有工具的隔离环境补做。
-
-\subsection{任务三：同一图像的 ECB/CBC 结构对照}\label{sec:image}
-
-\textbf{合成图。}Pillow 生成 RGB、$256\times256$ 的彩色几何图，原始像素 $256\times256\times3=196608$ 字节；按 AES 128-bit 分组切成 $196608/16=12288$ 块，恰好整除，本结构对照不填充。脚本分别用 AES-256-ECB 和 AES-256-CBC 加密同一份原始像素；CBC 的本轮 IV 为 \hash{0290c8466574a6b6ae69ce398f5e4195}。随后把 196608 个密文字节按 $256\times256\times3$ 直接解释为 RGB 像素并渲染成 PNG，仅用于观察块重复，不是可正常解密显示的 PNG 加密产品。
-
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \begin{minipage}[t]{0.31\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{image_original.png}\par
-    \small (a) 原始合成图像素
-  \end{minipage}\hfill
-  \begin{minipage}[t]{0.31\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{image_ecb.png}\par
-    \small (b) AES-256-ECB 密文字节直接渲染
-  \end{minipage}\hfill
-  \begin{minipage}[t]{0.31\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{image_cbc.png}\par
-    \small (c) AES-256-CBC 密文字节直接渲染
-  \end{minipage}
-  \caption{同图 ECB/CBC 密文结构对照（三图均为本轮脚本产物）}\label{fig:images}
+  \includegraphics[width=0.98\linewidth]{fig2_domain_overlap.png}
+  \caption{测试集记录是否来自训练已见原始 Domain。橙色小段为已见域记录；右组严格为 0。}\label{fig:overlap}
 \end{figure}
 
-\begin{table}[H]
+\textbf{RQ2 的事实回答。}随机按行时，三个种子的测试集分别有 3\,785、3\,774、3\,735 行来自训练已见 Domain，占测试集 8.041\%、8.017\%、7.934\%，对应 2\,079、2\,089、2\,025 个域同时在两侧出现。由于全量 URL 已逐字去重，这些并非重复输入，而是同一域名的不同 URL，提示随机划分确实保留了域级关联。更细的标签分解显示，已见域记录绝大多数是钓鱼：3\,773 / 3\,785、3\,766 / 3\,774、3\,727 / 3\,735，占比均超过 99.7\%；正常记录只有 12、8、8 行。也就是说，重复出现的域并非均匀分布在两类中，而是集中承载了大量不同钓鱼 URL。
+
+Domain 分组后，三个种子的训练/测试域交集、已见测试行、已见钓鱼与已见正常全部为 0。分组测试集大小在 46\,505--48\,158 间变化，钓鱼占比在 41.950\%--44.040\% 间变化；相较随机按行固定的 42.707\%，最低低 0.757 个百分点、最高高 1.333 个百分点。可见整组留出在切断字面域重叠的同时，改变了测试难度与类别构成。因此即使后续观察到主指标差，也必须同时考虑构成变化，而不能全部归结为“域名记忆”。
+
+\subsection{主指标、种子波动与配对方向（RQ1）}
+
+表~\ref{tab:main} 列出全部六次的阈值化主指标与连续得分辅助指标；表~\ref{tab:summary} 给出三次种子的描述统计，图~\ref{fig:primary} 以不截断的点图呈现均值、样本标准差和三个种子，图~\ref{fig:pr} 给出种子 42 的 PR 曲线。
+
+\begin{table}[htbp]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\caption{16 字节块视角下的重复结构统计}\label{tab:imageblocks}
-\begin{tabular}{@{}L{5.2cm}L{3.1cm}L{3.1cm}L{3.1cm}@{}}
+\setlength{\tabcolsep}{3.0pt}
+\caption{六次主实验的逐次结果（精确率、召回率、F1、FPR 等均为 0--1 小数）}\label{tab:main}
+\begin{tabular}{@{}L{2.05cm}L{0.82cm}L{1.28cm}L{1.22cm}L{1.22cm}L{1.22cm}L{1.22cm}L{1.38cm}L{1.32cm}@{}}
 \toprule
-指标（16 字节块） & 原始像素 & AES-256-ECB 密文 & AES-256-CBC 密文 \\
+划分 & 种子 & Precision & Recall & F1 & FPR & AP & ROC-AUC & Accuracy \\
 \midrule
-总块数 & 12288 & 12288 & 12288 \\
-不同块数 & 104 & \textbf{104} & \textbf{12288} \\
-首次出现之外的重复冗余块数 & 12184 & \textbf{12184} & \textbf{0} \\
-某相同块最高出现次数 & 2083 & \textbf{2083} & \textbf{1} \\
-第 0 块 hex & \hash{16234616234616234616234616234616} & \hash{c81fce2b41dc06ddd41853ccd76570d8} & \hash{de1e7e8e2f0a161bb2a571e103e0ad4b} \\
-第 3 块 hex & \hash{16234616234616234616234616234616} & \hash{c81fce2b41dc06ddd41853ccd76570d8} & \hash{04fafb1e59339580aea3ff14d2afbeb5} \\
-第 0 块与第 3 块是否相等 & 是 & \textbf{是} & \textbf{否} \\
+随机按行 & 42 & 1.000000 & 0.992837 & 0.996406 & 0.000000 & 0.999409 & 0.999294 & 0.996941 \\
+随机按行 & 2024 & 1.000000 & 0.991942 & 0.995955 & 0.000000 & 0.999285 & 0.999192 & 0.996559 \\
+随机按行 & 2026 & 1.000000 & 0.992986 & 0.996481 & 0.000000 & 0.999345 & 0.999212 & 0.997005 \\
+Domain 分组 & 42 & 1.000000 & 0.993049 & 0.996512 & 0.000000 & 0.999373 & 0.999211 & 0.997062 \\
+Domain 分组 & 2024 & 1.000000 & 0.990825 & 0.995391 & 0.000000 & 0.998916 & 0.998665 & 0.996151 \\
+Domain 分组 & 2026 & 1.000000 & 0.992315 & 0.996142 & 0.000000 & 0.999317 & 0.999170 & 0.996615 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{分析。}原图第 0、3 块完全相同，ECB 把它们确定映射成同一密文块，重复次数与明文一一对应，所以由密文直接渲染仍能看出形状；CBC 的 12288 块全部不同，连原本相同的第 0、3 块也得到不同密文，预览纹理不再直接显现对称结构和重复区域。这支持 H3 对“密文块重复结构”的预测。不能由此推断 CBC 密文统计独立、不会遭受任何攻击或具有认证性；“看起来随机”不是安全性证明。
-
-数据来源为证据目录的结构化 JSON，仓库 \texttt{data/image\_block\_statistics.csv} 与 \texttt{data/image\_sample\_blocks.csv} 保存同轮实测数据。ECB 输出 SHA-256 为 \hash{2c6597cc447113b13b2923d1850bdbc48bb577613d804665e926eb30a7a2c778}，CBC 输出 SHA-256 为 \hash{07adfc0df449c64751f04a0b62932cde8f33cf00507ac781c4b5c9997c02ce3a}；CBC 随机 IV 每次重跑会变，应以证据目录同轮文件及 JSON 为准。
-
-\section{结果汇总}
-
-\begingroup
-\setlength{\tabcolsep}{3pt}
-\footnotesize
-\begin{longtable}{@{}L{2.55cm}L{3.05cm}L{4.05cm}L{2.95cm}L{2.1cm}@{}}
-\caption{实测结果、可支持结论与限制}\label{tab:results}\\
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{三种固定种子的均值 $\pm$ 样本标准差（ddof$=1$；仅描述，不作显著性宣称）}\label{tab:summary}
+\begin{tabular}{@{}L{3.7cm}L{4.8cm}L{4.8cm}@{}}
 \toprule
-实验项 & 基线/对照 & 实测结果 & 能支持的结论 & 未完成/限制 \\
+指标 & 随机按行（$n=3$） & Domain 分组（$n=3$） \\
 \midrule
-\endfirsthead
-\toprule
-实验项 & 基线/对照 & 实测结果 & 能支持的结论 & 未完成/限制 \\
-\midrule
-\endhead
+钓鱼 Precision & $1.000000\pm0.000000$ & $1.000000\pm0.000000$ \\
+钓鱼 Recall & $0.992589\pm0.000565$ & $0.992063\pm0.001133$ \\
+钓鱼 F1 & $0.996280\pm0.000285$ & $0.996015\pm0.000571$ \\
+正常样本 FPR & $0.000000\pm0.000000$ & $0.000000\pm0.000000$ \\
+钓鱼 AP（PR-AUC） & $0.999346\pm0.000062$ & $0.999202\pm0.000249$ \\
+ROC-AUC & $0.999233\pm0.000054$ & $0.999015\pm0.000304$ \\
+Accuracy & $0.996835\pm0.000241$ & $0.996609\pm0.000456$ \\
 \bottomrule
-\endfoot
-凯撒实现 & $k=3$ 标准向量；$k=0\ldots25$ & 26/26 往返通过 & 样本范围内实现互逆、保留格式 & 仅英文字母 \\
-维吉尼亚 & LEMON 标准向量；混合文本 & 密文 \texttt{LXFO\-PVE\-FRNHR}；往返一致 & 多表移位和密钥推进正确 & 未做自动破译，非本任务硬要求 \\
-凯撒频率分析 & 1155 字母、保密 $k=11$ & 第一名 $k=11$；$\chi^2=40.9341$；恢复 1155/1155 & 频率统计可利用 & 长英文自造样本；不代表短/特殊语料 \\
-AES 两次随机 IV & 同明文、同 key & 两 IV 不同；密文哈希不同；191/192 字节位置不同；解密均还原 & 新随机 IV 使输出变化 & 库高层接口非 CLI；未演示口令盐派生 \\
-AES 同 IV 重放 & 同明文、key、显式同 IV & 密文与哈希完全相同 & CBC 同参数确定性 & 不可复用 IV；不提供完整性 \\
-IV 位翻转 & run1 密文，IV 第 0 字节翻 1 bit & 仅明文位置 0 变化，其余 175 不变 & 体现 CBC 可延展性 & 仅本地教学观察 \\
-ECB/CBC 图像 & 同合成图、同 key & 不同块 104$\to$ECB 104、CBC 12288；冗余 12184$\to$ECB 12184、CBC 0 & ECB 保留重复结构；CBC 改变位置对应关系 & 只加密原始像素；未做认证/真实文件格式 \\
-OpenSSL CLI 原始要求 & \texttt{openssl enc} & 未运行，环境无 CLI & 不作出实测结论 & \textbf{待补}：CLI 版本、加盐/口令派生及截图 \\
-\end{longtable}
-\endgroup
+\end{tabular}
+\end{table}
 
-\textbf{报告完成度说明。}核心编程、数据、图表和结果分析已形成草稿；原任务的 OpenSSL CLI 证据缺口尚未关闭，因此不填写“100\%/已完成”。自动化状态以可核验实物升级，不以自报进度替代教师验收。
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{fig3_primary_metrics.png}
+  \caption{主指标点图。空心圆为三个固定种子，菱形为均值，误差线为 $\pm$ 一个样本标准差；FPR 两组三次均为 0。}\label{fig:primary}
+\end{figure}
 
-\section{问题讨论与必答问题}\label{sec:issues}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\linewidth]{fig4_precision_recall.png}
+  \caption{种子 42 测试集的精确率--召回率曲线。两条曲线几乎重合，AP 均为 0.9994（四位小数）。}\label{fig:pr}
+\end{figure}
 
-\subsection{围绕任务的问题}
+从绝对水平看，两种划分、三个种子的精确率都是 1.000000、FPR 都是 0，即所有测试正常样本均未被误报，所有进入正类报警的样本都是真钓鱼。随机划分的钓鱼召回率为 0.991942--0.992986，分组为 0.990825--0.993049；相应 F1 为 0.995955--0.996481 与 0.995391--0.996512。所有运行的 AP 都高于 0.9989、ROC-AUC 都高于 0.9986，排序质量也很高，因而近满分不是由 0.5 阈值偶然造成的。
+
+\textbf{均值差的方向必须结合逐种子观察。}随机按行相较 Domain 分组，三种子的召回率差（随机减分组）依次为 $-0.000212$、$+0.001117$、$+0.000672$，F1 差依次为 $-0.000107$、$+0.000563$、$+0.000338$。均值上随机稍高：召回率高 0.000526（约 0.053 个百分点），F1 高 0.000265（约 0.026 个百分点）。但种子 42 的方向相反，分组在该种子上的 F1 反而更高；种子 2026 虽同向但差异很小；只有种子 2024 拉大了随机方案的均值优势。Domain 分组的种子间标准差约为随机的两倍，与其测试类别比例、域组成变动更大相符。
+
+\textbf{对 RQ1 的回答是“主指标几乎相同，未观察到稳定、可泛化的分组降分”。}主表没有呈现“随机划分虚高若干个点、分组后大幅回落”的预期现象。最直接的描述是：在这份数据、这套固定 URL 词法基线与三个种子上，切断字面域重叠并未实质性改变阈值化主指标；由于仅三个非独立于数据构成的固定种子、且两方案测试集不同，不能将此表述为等价性证明或统计显著性结论。后文的表面线索诊断进一步解释了为什么仅看 RQ1 容易误判：即使测试域从未在训练中出现，协议和 \texttt{www.} 的强标签相关性仍然跨折存在。
+
+\subsection{错误样本描述}
+
+种子 42 下，随机按行有 TN=26\,970、FP=0、FN=144、TP=19\,960；Domain 分组有 TN=26\,923、FP=0、FN=137、TP=19\,572。两组的正常样本都没有被抬到 0.5 以上；全部错误都是漏报，且总数相对各自正类规模都很小。随机方案 FN 占测试集 0.306\%，分组为 0.294\%。漏报 URL 整体较短：随机 FN 平均长度 29.34 字符、中位数 28、95\% 分位 42.85；分组的对应值为 29.79、28、42.40。作为参照，正确分类样本的平均长度为 35.08 与 34.46，95\% 分位为 74 与 67。随机组漏报的钓鱼得分中位数 0.08708，分组为 0.14548，均远低于阈值 0.5。
+
+表~\ref{tab:errors} 给出随机按行得分最低的两条漏报例，以及 Domain 分组得分最低的四条漏报例。为使文本不可点击，协议写成 \texttt{https[:]//}，点写作 \texttt{[.]}。这些样本的标签是原始数据发布标签，本项目未重新抓取或主观改标；它们都具有 \texttt{https} 与 \texttt{www.} 的“正常类常见外观”，却被原表标为钓鱼，其中多条是较短的主机名。这一观察只是错误模式的描述性线索，不能仅凭 6 条例证推断所有漏报的成因；它提示下一小节应从模型权重与全量表面分布进行系统检验。
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{种子 42 的部分漏报例（已 defang；均为原始标签所示的钓鱼类）}\label{tab:errors}
+\begin{tabular}{@{}L{2.05cm}L{7.0cm}L{1.7cm}L{2.0cm}@{}}
+\toprule
+划分 & 脱敏 URL & URL 长度 & 钓鱼得分 \\
+\midrule
+随机按行 & \texttt{https[:]//www[.]dskuk[.]org} & 21 & 0.000836 \\
+随机按行 & \texttt{https[:]//www[.]pastance[.]com} & 24 & 0.000946 \\
+Domain 分组 & \texttt{https[:]//www[.]wow[.]ge} & 18 & 0.000386 \\
+Domain 分组 & \texttt{https[:]//www[.]vsrouers[.]com} & 24 & 0.000903 \\
+Domain 分组 & \texttt{https[:]//www[.]2vyou[.]com} & 21 & 0.001114 \\
+Domain 分组 & \texttt{https[:]//www[.]eassal[.]net} & 22 & 0.001254 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{探索性诊断：模型究竟学到了什么}
+
+\subsection{动机：从漏报到系数异常}
+
+主实验表面上是“近乎完美且分组不掉分”。如果模型真的学会了对钓鱼语义或域名结构的稳健识别，那么分组后陌生域上的测试误差应主要来自更难的样本，而线性模型的正负权重也应分散在多样片段上。实际检查 Domain 分组种子 42 的系数后，出现了高度可疑的模式。表~\ref{tab:weights} 列出按系数排序的两端片段：最大正权重全部集中在 \texttt{http}、\texttt{p://}、冒号斜线等非 HTTPS 前缀；最大负权重全部集中在 \texttt{https://www} 及其字符边界片段。相同权重的多个相邻 n-gram 是共线的同类证据，不应解读成多个独立原因。该现象触发了后续诊断，但它是看到主结果后才提出的，因此以下分析全部属于事后探索，而不是新的事前主假设。
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\caption{Domain 分组、种子 42 的部分原始线性权重（用于提出诊断假设，不用于调参）}\label{tab:weights}
+\begin{tabular}{@{}L{5.0cm}L{2.0cm}L{5.0cm}L{2.0cm}@{}}
+\toprule
+推向“钓鱼”的片段 & 权重 & 推向“正常”的片段 & 权重 \\
+\midrule
+\texttt{p://w} & $+13.7277$ & \texttt{s://w} & $-17.5711$ \\
+\texttt{/\textvisiblespace}（斜线加边界） & $+13.1213$ & \texttt{ww} & $-14.7493$ \\
+\texttt{p://}、\texttt{tp://} & $+12.4819$ & \texttt{/www.} & $-9.0913$ \\
+\texttt{http:}、\texttt{ttp:} & $+12.4818$ & \texttt{www.} & $-9.0818$ \\
+\texttt{com/} & $+7.9752$ & \texttt{//www} & $-8.8790$ \\
+\texttt{.com/} & $+7.9699$ & \texttt{www} & $-8.8314$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{全量 URL 表面形式审计}
+
+\path{diagnose_surface_cues.py} 仅对离线 URL 字符串使用 \path{urllib.parse.urlsplit}，记录两个可透明复现的属性：协议是否为 HTTPS，以及主机名是否以字面 \texttt{www.} 开头。二者组合成四种表面形式。逐类计数、类内占比与总体占比写入 \path{surface_pattern_by_class.csv} 与 \path{surface_cues.json}，结果见表~\ref{tab:surface} 与图~\ref{fig:surface}。
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{去重后 235\,370 条 URL 的表面形式构成（类内占比）}\label{tab:surface}
+\begin{tabular}{@{}L{3.9cm}L{1.6cm}L{2.3cm}L{1.75cm}L{2.3cm}L{1.75cm}@{}}
+\toprule
+表面形式 & 钓鱼数 & 占钓鱼类 & 占全体 & 正常数 & 占正常类 \\
+\midrule
+HTTPS + \texttt{www.} & 2\,445 & 2.432\% & 1.039\% & 134\,850 & 100.000\% \\
+HTTPS、无 \texttt{www.} & 46\,440 & 46.200\% & 19.731\% & 0 & 0 \\
+非 HTTPS + \texttt{www.} & 39\,273 & 39.070\% & 16.686\% & 0 & 0 \\
+非 HTTPS、无 \texttt{www.} & 12\,362 & 12.298\% & 5.252\% & 0 & 0 \\
+\midrule
+合计 & 100\,520 & 100\% & 42.707\% & 134\,850 & 100\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{fig5_surface_cues.png}
+  \caption{真实类别内部的表面形式构成。正常类在审计数据中完全由 HTTPS+www. 构成，钓鱼类跨越四种组合。}\label{fig:surface}
+\end{figure}
+
+数据呈现出近乎确定性的不对称：134\,850 条正常 URL \textbf{全部}是 HTTPS 且主机名以 \texttt{www.} 开头；钓鱼类则只有 2.432\% 采用这一组合，其余 97.568\% 至少不满足其中一条。换言之，“是否 HTTPS 且带 www.”这一标签高度相关的表面属性在两类之间几乎完全分离。若在看过数据后构造一条透明规则：
+\[
+  \widehat{y}_{\text{rule}}=\text{正常}\iff(\text{scheme}=\text{https})\land(\text{hostname以www.开头}),
+\]
+其在同一全量数据上的 TP=98\,075、FN=2\,445、FP=0、TN=134\,850，钓鱼精确率 1.000000、召回率 0.975676、F1 0.987689、FPR 0、准确率 0.989612。它无需训练字符模型即可接近主实验的精确率与误报表现，只是召回率低约 1.7 个百分点。
+
+\textbf{解释边界。}这条规则是事后根据同一批数据构造的描述性基线，既未在独立数据上验证，也不是实际部署建议。现实中的正常站点并非都使用 HTTPS+www.，攻击者也可轻易申请证书或添加 www.；若安全产品采用该规则，会产生严重误报/漏报并可被规避。其价值仅在于证明：\emph{只凭两个通用表面字段，就足以在这份样本上达到极高分类表现}，因此复杂模型在这份数据上的高分有相当部分可归因于它学到了同类捷径。
+
+\subsection{表面形式规范化压力测试}
+
+为进一步检验模型对上述线索的依赖，\path{run_surface_normalized_diagnostic.py} 复用六个已保存索引，在训练与测试\textbf{同时}对 URL 字符串作最小表面规范化：将开头 \texttt{https://} 或 \texttt{http://} 统一为 \texttt{http://}；若其后的 authority 以一个忽略大小写的字面 \texttt{www.} 开头，仅去掉这一次出现的四个字符；其余路径、查询、大小写和字符不改。随后仍按原配置重新拟合每折的词表与逻辑回归，阈值仍为 0.5，不调参、不改主指标、不覆盖主输出，结果独立写入 \path{results/diagnostics/surface_normalized/}。该方法是一种探索性反事实压力测试：它人为抹去了研究假设中的协议与 www. 捷径，同时可能改变其他 n-gram 的分布，故其结果不能当作部署模型的新主成绩，也不能单独估计“捷径贡献的精确因果比例”。
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{主实验与表面规范化诊断的三次种子均值（六次探索诊断全部完成后的结果）}\label{tab:norm}
+\begin{tabular}{@{}L{2.05cm}L{1.65cm}L{1.65cm}L{1.65cm}L{1.65cm}L{1.65cm}L{1.65cm}@{}}
+\toprule
+方案 & 原始 Recall & 规范化 Recall & 原始 F1 & 规范化 F1 & 原始 FPR & 规范化 FPR \\
+\midrule
+随机按行 & 0.992589 & 0.808910 & 0.996280 & 0.884461 & 0 & 0.015091 \\
+Domain 分组 & 0.992063 & 0.808994 & 0.996015 & 0.884902 & 0 & 0.014480 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig6_shortcut_sensitivity.png}
+  \caption{原始表面形式与规范化后的配对比较。空心圆/彩色菱形分别为各三次种子；黑色短线及连线为均值。归一化后召回、F1 明显下降，FPR 从 0 上升。}\label{fig:norm}
+\end{figure}
+
+表~\ref{tab:norm} 与图~\ref{fig:norm} 给出核心对比。随机按行：召回率均值由 0.992589 降到 0.808910，下降 0.183678（18.37 个百分点）；F1 由 0.996280 降到 0.884461，下降 0.111819（11.18 个百分点）；正常样本误报率由 0 上升到 1.5091\%。Domain 分组：召回率由 0.992063 降到 0.808994，下降 18.31 个百分点；F1 由 0.996015 降到 0.884902，下降 11.11 个百分点；FPR 上升到 1.4480\%。规范化后 AP 分别约为 0.953398、0.953445，准确率约 0.909745、0.910110，仍明显高于随机猜测，说明除协议/www. 之外仍有残余词法信号；但原先几乎零漏报、零误报的表象不再成立。三种子结果、混淆计数、每折耗时与每次拟合系数均在诊断目录内，可独立复核。
+
+\subsection{三角互证与 RQ3 回答}
+
+三项独立证据指向同一结论：第一，原始线性模型的极端权重是协议与 www. 相关字符片段；第二，全量审计发现正常类全部为 HTTPS+www.，而简单透明规则只用两个表面属性就达到 0.987689 的 F1；第三，同时在训练与测试中规范化表面形式后，六次拟合的 F1 平均下降约 11 个百分点、召回率下降约 18.3 个百分点，并出现约 1.45\%--1.51\% 的正常样本误报。因此对 RQ3 的回答是：\textbf{本主实验的高分高度依赖当前数据中易得的表面捷径；它不能被解读为稳健的真实世界钓鱼检测能力。}
+
+这一结论也解释了 RQ1/RQ2 的表面矛盾。随机划分确实存在约 8\% 的已见域测试记录，但 Domain 分组只保证测试域字面值没在训练出现，并不保证已学到的判别规律在测试域消失。只要新域仍继承同样的协议/www. 分布，模型就可以靠共享的表面模板继续保持近满分。因此，“分组后不掉分”既不能证明域泄漏无害，也不能证明模型泛化；它更可能说明真正主导性能的并不是需要记住具体域名的机制。反过来，也不能因随机均值略高就宣称域重叠导致提升：差值极小、逐种子方向翻转，而且事后诊断显示两种划分都严重依赖同一捷径。
+
+\section{讨论}
+
+\subsection{对三个研究问题的综合回答}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{研究问题、关键证据与可支持的结论}\label{tab:rq}
+\begin{tabular}{@{}L{1.15cm}L{7.0cm}L{6.4cm}@{}}
+\toprule
+问题 & 实测证据 & 结论与边界 \\
+\midrule
+RQ1 & 六次主实验；随机 Recall/F1 均值仅高 0.000526/0.000265；逐种子差方向不一致；两组 Precision=1、FPR=0 & 主指标几乎相同，未见稳定分组降分；$n=3$ 且测试集不同，不作显著性或等价性宣称 \\
+RQ2 & 随机测试已见域记录 3\,735--3\,785 行（7.934\%--8.041\%），其中钓鱼占 99.68\% 以上；分组交集与已见行严格为 0；分组钓鱼占比 41.950\%--44.040\% & 随机确有字面域重叠且集中于钓鱼；分组切断了该重叠，同时改变类别构成与测试规模 \\
+RQ3（探索） & 正常类 100\% 为 HTTPS+www.；透明规则 F1=0.987689；规范化后两组 F1 均值降至 0.884461/0.884902，召回降约 18.3 个百分点 & 主实验高分明显依赖数据集的表面捷径；规范化诊断事后提出，不能替代主结果或单独作精确因果分解 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+本课程设计最有价值的发现不是“某个复杂模型达到 99.6\%”，而是展示了如何避免被这一数字误导。若只做到 RQ1，可能得出“分组与否差不多，所以模型很稳健”的错误推论；若只看到随机划分的已见域比例，又可能夸大域重叠的因果作用。把数据审计、严格主对照、误差观察、权重解释与规范化压力测试串联起来，才能区分“对陌生字面域的数值评价”与“模型是否学到可迁移的判别规律”。
+
+\subsection{为什么 Domain 分组没有消除高分}
+
+分组留出解决的是一类特定捷径：模型记住某域名与其标签后，在同一域名的其他 URL 上再次得分。它并不阻止不同域名之间共享表面模板。本例中，正常类几乎全是 HTTPS+www.，而钓鱼类大多不是；这一相关性横跨几乎所有域，因此无论测试域是否在训练出现，模型都能从协议/www. 片段获得极强判别信号。Domain 分组甚至使同一模板在大量训练域上学得更充分，所以出现均值相当、种子间略高略低的结果并不奇怪。
+
+另一方面，随机划分的已见域记录高度集中在钓鱼类，也说明“重复域”本身并不等于简单复制标签。审计已删除完全相同 URL，剩余是不同地址共享域；它们可能来自同一活动的模板变化。但本例主模型的极端权重主要落在所有 URL 共享的协议/www. 字符上，而不是具体品牌域名，因此随机划分带来的域记忆空间即便存在，也未必超过已经极强的表面捷径。由于两方案测试集不同，不能进一步把差值精确拆成“域记忆效应”和“构成效应”；要作答需固定同一测试集、对训练域组成做正交操纵，并同时控制唯一域名聚类不确定性。
+
+\subsection{局限性与有效性威胁}
 
 \begin{enumerate}[label=\arabic*.,leftmargin=*]
-  \item \textbf{为什么凯撒可以由频率自动破解？}所有字母只平移，密文中字母的相对频率结构不变；穷举 26 个移位再与英文分布比较即可。本次正确 $k=11$ 的 $\chi^2$ 远小于次优 $k=17$，并精确恢复全部 1155 个字母；短文本可能不显著，应报告样本条件。
-  \item \textbf{维吉尼亚比凯撒强在哪，为什么仍不能用于现代保密？}它让不同位置使用不同移位，削弱单表频率直读；但密钥重复会形成周期，足够长密文可分组统计或利用重合指数分析。本次只验证实现，没有宣称或运行维吉尼亚自动破译。
-  \item \textbf{为什么相同明文用 AES-CBC 两次会得到不同密文？}每次使用新的随机 16 字节 IV，第一块加密输入改变，后续链接态随之改变；实测哈希与 191 个字节位置不同且均可解密。若同 IV 重放则结果必然相同。IV 不需要保密，但通常须不可预测、避免重用；本报告只用 \texttt{os.urandom} 随机化，未实现完整传输格式/抗重放协议。
-  \item \textbf{PKCS\#7 为什么已对齐还多一块？}为让解密端无歧义去填充，长度模 16 为 0 时补一整块十六进制 \texttt{0x10}。本次 176$\to$192 字节与独立 16$\to$32 字节边界测试一致。
-  \item \textbf{为什么 ECB 密文渲染仍可辨形状，而 CBC 不保留重复块？}ECB 对每块独立使用同一置换，原图相同块 104 种、冗余 12184 个在密文原样保留；CBC 每块输入受前一密文和 IV 影响，所以原本相同的第 0、3 块不再相同，全部 12288 块互异。但这只说明模式对预览的直接影响，不等于形式化安全证明。
-  \item \textbf{CBC+PKCS\#7 足够保护真实文件吗？}不足。该组合不认证 IV/密文，存在可延展性和填充预言风险；本实验只在本地检查，不向不可信调用者暴露填充错误。实际系统应优先选带认证的 AEAD（如经过正确 nonce 管理的 AES-GCM），或采用 Encrypt-then-MAC；口令场景须用专用 KDF，不能把教学用的简单 SHA-256 标签当密码派生方案。
+  \item \textbf{数据来源与标签有限。}仅使用一个公开数据集的发布标签，未独立重标、未验证现实流量代表性。正常/钓鱼类别与表面形式的近乎确定关系可能是该数据采集、筛选或构造流程的产物，不能外推到所有正常网站或所有攻击者。
+  \item \textbf{分组粒度。}分组依据原始 Domain 字面值，非 Public Suffix List 上的可注册域；同一组织控制的不同子域、不同拼写变体或近似域名仍可能跨训练/测试。URL 只按字面去重，未做规范化去重，因此不能排除近重复模式；本报告严格限定结论为字面域交集为 0。
+  \item \textbf{测试集不共享。}随机与分组的测试样本、类别比例和难度不同；种子固定而非从新域总体重复抽样，$n=3$ 的均值与标准差只是描述。报告未做显著性检验，也未用测试结果挑“最好种子”。
+  \item \textbf{模型与超参数单一。}只考察 char\_wb 2--5-gram TF-IDF 加 L2 逻辑回归，未系统比较深度模型或其他特征。结论只针对这一冻结流程；其他模型可能更依赖表面线索，也可能不同。
+  \item \textbf{探索性分析的时序与外推。}表面规则和规范化实验在主结果之后提出，存在研究者自由度；透明规则在同一数据上构造并评估，其高分是诊断性上界而非泛化成绩。规范化同时改变训练与测试分布并可能破坏其他信息，所以性能下降不能全数归因于两个字段，残余 AP 0.953 也表明仍有可用词法信号。
+  \item \textbf{零误报的边界。}FPR=0 是在给定测试集、给定阈值下的观测；不代表真实部署的期望误报率为零或不存在分布漂移。规范化后立刻出现约 1.45\%--1.51\% 的正常误报，提示表面分布变化会带来代价。
 \end{enumerate}
 
-\subsection{异常、失败与排障}
+\subsection{改进方向}
 
-\begin{table}[H]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\caption{保留的失败、缺陷与修复证据}\label{tab:errors}
-\begin{tabular}{@{}L{2.35cm}L{4.0cm}L{4.0cm}L{2.65cm}L{1.7cm}@{}}
-\toprule
-现象 & 原始报错/行为 & 原因与验证 & 处理结果 & 是否影响结论 \\
-\midrule
-找不到 OpenSSL CLI & \texttt{openssl CLI=未在PATH发现}；常见路径探测为不存在 & 仅库绑定 OpenSSL 后端，无可执行命令 & 改用 \texttt{cryptography} 等价原语；保留 CLI 任务待补 & 是：整份报告不能标完成 \\
-首次生成频率图失败 & \texttt{ValueError: y1 must be greater than or equal to y0} & 零频字母柱高为 0，矩形下边界写成 \texttt{top+plot\_h-1}，上边界反超 & 修正柱底坐标、提高画布并错开图例；重跑全部断言通过，人工查看成图 & 不影响统计结果，已修复 \\
-日志一度把三次运行都打印成 replay 文件 & 复核输出发现 run1/run2 的文件引用不对 & 循环外变量误用于逐条日志；哈希本身来自正确运行 & 改为按 label 保存并取回各自路径；重跑核对三次 IV、密文哈希和对应解密哈希一致 & 不影响二进制数据，已修复；最终报告只引用修正后记录 \\
-\bottomrule
-\end{tabular}
-\end{table}
+第一，建立真正独立的评测：预先冻结模型后，在另一个时间段、另一来源或人工审计的困难样本上测试，报告按可注册域聚类的不确定区间。第二，把表面形式的鲁棒性纳入正式协议，例如对同一 URL 构造仅改变协议/www. 的反事实配对输入，训练时要求标签一致，而不是事后只看平均分；同时保留部分非 www. 正常站点及带证书的钓鱼样本，避免制造新的不平衡捷径。第三，使用更细的决定性分层：在正常/钓鱼各表面形式内分别报告召回与误报，或按域分组做交叉验证的多个独立折，并对阈值做代价敏感分析。第四，扩展特征时可加入品牌拼写、路径语义、证书与页面结构等多源证据，但必须防止新的数据泄漏，尤其不能把网页内容派生特征与只读 URL 场景混为一谈。第五，工程上可保留本原型的离线推理接口，但在达到外部验证、校准与安全评估要求之前，只作为教学基线，不接入实时拦截。
 
-\section{防御、修复与验证}
+\section{结论}
 
-\begin{table}[H]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\caption{从实验现象到防御措施的映射}\label{tab:defense}
-\begin{tabular}{@{}L{2.65cm}L{2.9cm}L{3.95cm}L{2.8cm}L{2.4cm}@{}}
-\toprule
-风险 & 根因 & 加固建议 & 如何验证 & 残余局限 \\
-\midrule
-古典密码可被频率/穷举破译 & 密钥空间小、频率特征保留 & 不用于真实保密；改用现代标准密码库 & 本次卡方攻击正确命中 $k=11$ & 不评估现代算法安全性 \\
-ECB 泄露重复模式 & 同明文块确定性映射 & 不使用 ECB 加密结构化数据；选随机化/AEAD 模式 & 重复冗余 12184 对 0；预览人工核对 & CBC 也不是自动“认证安全” \\
-CBC 可延展、缺认证 & 无完整性标签；改 IV/密文可影响明文 & 采用 AEAD 或 Encrypt-then-MAC，验证失败即拒绝 & 翻转 IV 1 bit 仅改变首字节解密结果 & 未做完整填充预言/网络攻击实验 \\
-固定/可预测 IV、重放 & 调用方复用 IV 或忽略上下文重放 & 每次加密独立随机或协议规定的唯一 nonce；重放保护放协议层 & 对照 run1/run2 与 replay & 单机脚本无完整消息格式、抗重放状态 \\
-密钥/明文暴露 & 公开常量密钥、终端打印敏感值 & 生产用密钥管理系统、权限最小化、轮换、真实 KDF；日志脱敏 & 本报告唯一密钥标为教学可公开值 & 未覆盖不受信环境侧信道/密钥管理 \\
-\bottomrule
-\end{tabular}
-\end{table}
+本项目完成了基于 URL 字符 n-gram 的离线钓鱼识别原型与严格对照。去重后的 235\,370 条数据上，六次冻结主实验给出极高且相近的表观指标：随机按行与原始 Domain 分组的平均钓鱼 F1 分别为 0.996280 与 0.996015、召回率分别为 0.992589 与 0.992063、精确率均为 1、正常样本误报率均为 0。随机划分有约 8\% 的测试行来自训练已见字面域且几乎都是钓鱼，Domain 分组把该重叠严格清零，同时引入类别构成变化；主指标没有显示稳定的分组降分。
 
-\section{结论与反思}
+探索性诊断揭示了更重要的结论：这份数据中正常类全部为 HTTPS+www.，如此强的表面标签关联使简单规则就能获得 0.987689 的 F1；线性模型的最大权重集中于协议/www. 片段；规范化这些线索后，两组平均 F1 下降到约 0.885、召回率下降到约 0.809、误报率上升到约 1.5\%。因此，主实验的近满分主要是一种数据集特定的表面捷径表现，而不是稳健的钓鱼检测能力。Domain 分组是必要的数据评价步骤，但远非充分条件。
 
-\begin{itemize}[leftmargin=*,itemsep=0.2em]
-  \item \textbf{结论。}本次实测支持三个核心判断：较长英文样本下频率分析能发现弱代换；CBC 需要随机化 IV 才能让同明文新密文改变，且同 IV 会确定性重放；ECB 保留重复块导致图像密文可直接显现结构，而 CBC 改变块间对应关系。实验也直观展示了 CBC 不认证密文/IV 的局限。
-  \item \textbf{最大限制。}缺 \texttt{openssl} CLI，未取得讲义指定命令、盐与口令派生的原始运行证据；图像是合成且仅加密原始像素，不等同真实格式加密；尚未收到教师指定模板/期限。
-  \item \textbf{若重做/补做。}在有 OpenSSL 的隔离环境先记录 \texttt{openssl version}，逐条保存命令、退出码、密文十六进制和 \texttt{-p} 参数；固定可复现实验数据，不用真实秘密。随后按校方模板导出最终报告。
-  \item \textbf{反思。}本次不仅记录成功输出，也保留环境缺口、两次实现缺陷及修复；尤其同 IV 重放的确定性说明“两次密文不同”不是 CBC 的自动属性，而是随机 IV 假设与控制变量共同支持的结果。报告不把库接口、随机性特例或密文外观写成超出证据的结论。
-\end{itemize}
+本项目交付的不只是一个可运行脚本，更包含可审计的数据清单、冻结配置、六个划分、逐条预测、图表、独立校验和如实划界的分析。它提醒我们：在安全机器学习中，极高的离线指标首先应触发对标签分布、捷径、分组与基线规则的审查；能够解释指标为何高、何时不成立，比追逐小数点后的提升更重要。
 
-\appendix
-\section{源码、证据与复现}
-
-\begin{enumerate}[label=\Alph*.,leftmargin=*]
-  \item \textbf{完整源码与版本。}实验源码文件为 \path{e02_crypto_lab.py}，其 SHA-256 为 \hash{65a3729d92e94d8c37f769fb0878edaab9e4b7290aa8a1b432afae02a273dee2}；依赖标准库、\texttt{cryptography}、\texttt{Pillow}，不需要外网或外部样本。源码保存在自动化交付工作区的 E02 报告目录，本仓库是可独立上传 Overleaf 的 LaTeX 排版工程。
-  \item \textbf{原始输出与结构化结果。}自动化证据目录保存 \texttt{运行记录.txt}（SHA-256 \hash{4d69fad3809860bc9adec4de2ca43a32897bc3844b3c2af50b7c8d27cd927966}）、\path{run_meta.json}、\path{summary.json}、\path{aes_cbc_runs.json}、\texttt{图像模式对照-实测数据.json}。本仓库的 \path{data/} 目录保存由同轮输出复制或逐字段整理的 CSV，供复核及重新绘图。
-  \item \textbf{图表索引。}图 \ref{fig:freq} 为最终运行生成，30,417 字节，SHA-256 \hash{20bbf690843ab7e7f24c550a53c56ad1057b214e394d5eaaf28a4eacb81f59df}；图 \ref{fig:images} 三幅为同轮原图/ECB/CBC 密文字节直接渲染，均为 256$\times$256 RGB PNG，已逐张查看确认 ECB 保留形状、CBC 近似随机纹理。AES 原始文件与解密副本均在证据目录，解密副本哈希与明文一致。
-  \item \textbf{参考资料。}仅课程原始讲义《密码学基础——对称加密》第 14 页\cite{course-ch02}、工作区只读提取文本及本报告实测产物；未编造学术引用或声称查阅未读文献。
-  \item \textbf{复现。}在具备 Python 3.14、\texttt{cryptography 50.0.0}、Pillow 13 的环境从课程工作区根目录执行第 \ref{sec:classical} 节命令；本仓库可用 XeLaTeX $\to$ BibTeX $\to$ XeLaTeX $\to$ XeLaTeX 编译，或直接上传 Overleaf 并选 XeLaTeX。每次重跑会生成新的随机 IV、随机 CBC 图像 IV 与新的日志时间，故应以同轮证据为准；报告记录的是 2026-12-22 20:32:48 这轮。重跑只写自动化派生目录，不修改原始讲义。
-\end{enumerate}
-
-\clearpage
-\phantomsection
-\addcontentsline{toc}{section}{参考文献}
 \bibliography{ref}
 
+\appendix
+\section{交付物与证据索引}
+
+\noindent 下表路径均相对于工程目录 \texttt{自动化/交付/课程设计}；原始数据与运行日志保存在工作区的证据目录，公开仓库只纳入可共享的脚本、配置、派生指标与报告。
+\begin{itemize}[leftmargin=2em,itemsep=0.15em]
+  \item \path{config/experiment.json}：主协议 v1.0、数据哈希、特征/分类器、种子、评价口径。
+  \item \path{data/audited_urls.csv}：审计后四列分析表；原始 CSV 不随公开仓库分发。
+  \item \path{src/audit_data.py}：数据质量、重复与标签审计。
+  \item \path{src/run_main_experiment.py}：六个主划分、逐折拟合、预测/系数/指标落盘。
+  \item \path{src/aggregate_results.py}：描述统计、配对差、图 1--4、错误摘要。
+  \item \path{src/verify_results.py}：划分、混淆矩阵、指标与模型工件独立复核。
+  \item \path{src/diagnose_surface_cues.py} 与 \path{src/run_surface_normalized_diagnostic.py}：表面线索审计、透明规则及规范化探索；\path{src/plot_diagnostics.py} 绘制图 5--6。
+  \item \path{results/main_metrics.csv}：六次主实验逐条指标，是表~\ref{tab:main} 的机器可读来源。
+  \item \path{results/summary_metrics.csv}：均值、样本标准差、最小/最大/极差。
+  \item \path{results/paired_differences.csv}：同种子随机减分组的差值与重叠构成。
+  \item \path{results/split_and_confusion.csv}：各折训练/测试行数、类别、Domain 数、交集、混淆矩阵。
+  \item \path{results/verification.json}：独立校验断言与工件复现结果。
+  \item \path{results/diagnostics/}：表面线索、透明规则、规范化六次诊断及图 5--6 数据来源。
+  \item \texttt{报告/latex/main.tex}：本报告可编辑 LaTeX 源文件、参考文献与编译入口。
+\end{itemize}
+
+\newpage
+\section{环境、校验值与复现命令}
+
+\subsection{实测环境与关键哈希}
+
+运行环境为 Windows 11、Python 3.14.6、pandas 3.1.2、NumPy 2.5.5、scikit-learn 1.10.0、joblib 1.6.0；本地报告 20 个逻辑 CPU 核，无 GPU 依赖。依赖位于工作区 \path{.tools/python-c05}，脚本通过相对定位加入 \path{sys.path}。主实验六折总耗时约 127.78 秒，规范化探索六折总耗时约 183.1 秒；耗时只用于复现规模参考，不是性能主张。关键哈希如下：
+\begin{itemize}[leftmargin=2em]
+  \item 配置 \path{experiment.json}：\hash{f3a6a2ec150fdb03fe486f506b8a4de93866d25387397cd360d8d028f3f969dc}。
+  \item 审计后分析表 \path{audited_urls.csv}：\hash{018dab036b3d4b267eba4bbe530461526af2e9802c88298e98a59351f5e0d503}。
+  \item 原始发布 ZIP：\hash{0a639fd03aea6308c5b1c10c92aa23c2ce1505447a9137271865cd0badc9a59a}；原始 CSV：\hash{a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6}。
+\end{itemize}
+
+\subsection{复现顺序}
+
+在工程目录 \texttt{自动化/交付/课程设计} 下，使用已配置的 Python 3.14 依次运行下列脚本；脚本内部会定位工作区依赖，不需联网或访问样本 URL。原始 CSV 需按数据清单放置于 \texttt{自动化/证据/课程设计/01-数据与协议/raw/}，公开仓库仅提供哈希、审计结果与可重建的派生工件。
+\begin{lstlisting}[language=bash]
+python -X utf8 src/audit_data.py
+python -X utf8 src/run_main_experiment.py
+python -X utf8 src/aggregate_results.py
+python -X utf8 src/verify_results.py
+python -X utf8 src/diagnose_surface_cues.py
+python -X utf8 src/run_surface_normalized_diagnostic.py
+python -X utf8 src/plot_diagnostics.py
+\end{lstlisting}
+
+报告由 XeTeX 引擎编译 \texttt{报告/latex/main.tex}，图片位于 \texttt{报告/figures}，参考文献位于 \texttt{报告/latex/references.bib}。正文所有主实验数值取自 \path{results/main_metrics.csv}、\path{summary_metrics.csv} 与 \path{verification.json}；诊断数值取自 \path{results/diagnostics}。实际运行与版本以交付清单、日志及校验 JSON 为准；教师对格式、内容与成绩的最终验收属于外部环节。
 \end{document}
