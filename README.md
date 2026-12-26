@@ -2,10 +2,8 @@
 
 **学生：** 张鑫华　20240104111　24 级网络工程一班  
 **指导教师：** 赵文波  
-**交付日期：** 2026-12-23（报告实测终稿）；2026-12-26 按四项工程文件结构配置课程设计 GitHub 仓库  
-**仓库：** <https://github.com/EthanCODER-geb/network-security-course-design>（private）
-
-> 这是**课程设计**仓库，不是实验2 实验报告仓库。旧版实验2工程附件保存在历史提交 `b7c1e3e` 中，不再位于当前 `main`；实验2报告另存于课程工作区的实验报告交付目录。
+**交付日期：** 2026-12-23（报告实测终稿）；2026-12-26 配置课程设计 GitHub 项目并公开交付  
+**仓库：** <https://github.com/EthanCODER-geb/network-security-course-design>（public）
 
 ## 1. 四项工程文件（当前 `main` 必含）
 
